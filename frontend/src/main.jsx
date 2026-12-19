@@ -23,6 +23,7 @@ import './styles/account.css';
 import './styles/accountOrders.css';
 import './styles/checkout.css';
 import './styles/payment.css';
+import './styles/brand-polish.css';
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
