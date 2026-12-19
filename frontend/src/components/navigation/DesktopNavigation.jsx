@@ -1,0 +1,37 @@
+import React, { useEffect, useState } from 'react';
+import { ChevronDown } from 'lucide-react';
+import { NavLink, Link } from 'react-router-dom';
+import navigation from '../../config/navigation.js';
+import { getCategories } from '../../services/categoryCatalog.js';
+
+export default function DesktopNavigation() {
+  const [shopOpen, setShopOpen] = useState(false);
+  const [categoryLinks, setCategoryLinks] = useState(() => navigation.filter(({ label }) => ['Men', 'Women', 'Accessories'].includes(label)).map((item) => ({ ...item, name: item.label })));
+  useEffect(() => { let active = true; getCategories().then((categories) => { if (active && categories.length) setCategoryLinks(categories); }).catch(() => {}); return () => { active = false; }; }, []);
+
+  return (
+    <nav className="desktop-navigation" aria-label="Main navigation">
+      {navigation.map((item) => item.hasCategories ? (
+        <div className="desktop-navigation__shop" key={item.to} onMouseEnter={() => setShopOpen(true)} onMouseLeave={() => setShopOpen(false)} onBlur={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget)) setShopOpen(false);
+        }} onKeyDown={(event) => {
+          if (event.key === 'Escape') { setShopOpen(false); event.currentTarget.querySelector('button')?.focus(); }
+        }}>
+          <NavLink to={item.to} className={({ isActive }) => `desktop-navigation__link ${isActive || shopOpen ? 'is-active' : ''}`}>{item.label}</NavLink>
+          <button className="category-toggle" type="button" aria-label="Browse shop categories" aria-haspopup="true" aria-expanded={shopOpen} onClick={() => setShopOpen((current) => !current)} onFocus={() => setShopOpen(true)}>
+            <ChevronDown size={13} aria-hidden="true" />
+          </button>
+          <div className={`category-dropdown ${shopOpen ? 'category-dropdown--open' : ''}`}>
+            <p className="category-dropdown__eyebrow">Explore the edit</p>
+            <Link to="/shop" onClick={() => setShopOpen(false)}>Shop all</Link>
+            {categoryLinks.map((category) => <Link key={category.category_id ?? category.slug ?? category.to} to={category.to} onClick={() => setShopOpen(false)}>{category.label ?? category.name}</Link>)}
+          </div>
+        </div>
+      ) : (
+        <NavLink key={item.to} to={item.to} end={item.end} className={({ isActive }) => `desktop-navigation__link ${isActive ? 'is-active' : ''}`}>
+          {item.label}
+        </NavLink>
+      ))}
+    </nav>
+  );
+}

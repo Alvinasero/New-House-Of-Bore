@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f6f4ef" />
+    <meta name="description" content="Discover considered clothing, footwear and accessories for everyday living at House of Bore." />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="House of Bore" />
+    <meta property="og:title" content="House of Bore | Considered Everyday Fashion" />
+    <meta property="og:description" content="Discover considered clothing, footwear and accessories for everyday living at House of Bore." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta property="og:image" content="https://images.unsplash.com/photo-1788641818707-dc8abccf1e94?auto=format&amp;fit=crop&amp;w=1400&amp;q=82" />
+    <meta name="twitter:image" content="https://images.unsplash.com/photo-1788641818707-dc8abccf1e94?auto=format&amp;fit=crop&amp;w=1400&amp;q=82" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>House of Bore | Considered Everyday Fashion</title>
+  </head>
+  <body>
+    <div id="root"><div style="padding:24px;font:14px/1.5 sans-serif;color:#24231f">Loading House of Bore…</div></div>
+    <script>
+      if (['localhost', '127.0.0.1'].includes(location.hostname)) {
+        const showStartupError = (message) => {
+          const root = document.getElementById('root');
+          if (!root || root.dataset.startupError) return;
+          root.dataset.startupError = 'true';
+          const panel = document.createElement('pre');
+          panel.style.cssText = 'margin:24px;padding:20px;white-space:pre-wrap;overflow-wrap:anywhere;background:#f1e4de;color:#542f25;font:13px/1.5 monospace';
+          panel.textContent = `House of Bore failed to start:\n${message}`;
+          root.replaceChildren(panel);
+        };
+        window.addEventListener('error', (event) => {
+          showStartupError(event.message || event.target?.src || 'A script or asset failed to load.');
+        }, true);
+        window.addEventListener('unhandledrejection', (event) => {
+          showStartupError(event.reason?.stack || event.reason?.message || String(event.reason));
+        });
+      }
+    </script>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

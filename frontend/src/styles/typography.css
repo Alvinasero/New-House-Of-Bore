@@ -1,0 +1,12 @@
+body { font-family: var(--font-ui); font-size: 15px; line-height: 1.65; font-weight: 400; color: var(--color-ink); }
+.type-display, .type-page, .type-section, .type-subheading { font-family: var(--font-editorial); font-weight: 400; letter-spacing: -0.035em; line-height: 1.05; }
+.type-display { font-size: clamp(3.5rem, 7.2vw, 7.1rem); }
+.type-page { font-size: clamp(2.75rem, 5vw, 5rem); }
+.type-section { font-size: clamp(2.25rem, 3.8vw, 4rem); }
+.type-subheading { font-size: clamp(1.5rem, 2.2vw, 2rem); }
+.type-display em, .type-section em { font-weight: 400; }
+.body-copy { color: var(--color-muted); font-size: 1rem; }
+.small-copy { font-size: .8125rem; line-height: 1.5; color: var(--color-muted); }
+.eyebrow, .label, .nav-text { font-size: .65rem; line-height: 1.4; letter-spacing: .16em; text-transform: uppercase; font-weight: 600; }
+.product-title { font-family: var(--font-ui); font-size: .95rem; font-weight: 500; line-height: 1.35; }
+.product-price { font-size: .9rem; font-weight: 600; letter-spacing: .02em; }

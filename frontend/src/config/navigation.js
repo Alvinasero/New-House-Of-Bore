@@ -1,0 +1,11 @@
+const navigation = [
+  { label: 'Home', to: '/', end: true },
+  { label: 'Shop', to: '/shop', hasCategories: true },
+  { label: 'Men', to: '/men' },
+  { label: 'Women', to: '/women' },
+  { label: 'Accessories', to: '/accessories' },
+  { label: 'About Us', to: '/about' },
+  { label: 'Contact', to: '/contact' },
+];
+
+export default navigation;

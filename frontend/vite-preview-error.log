@@ -1,0 +1,37 @@
+X [ERROR] Cannot read directory "../../..": Access is denied.
+
+X [ERROR] Could not resolve "./cjs/react.development.js"
+
+    node_modules/react/index.js:6:27:
+      6 │   module.exports = require('./cjs/react.development.js');
+        ╵                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+X [ERROR] Could not resolve "./cjs/react-dom.development.js"
+
+    node_modules/react-dom/index.js:37:27:
+      37 │   module.exports = require('./cjs/react-dom.development.js');
+         ╵                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+X [ERROR] Could not resolve "./cjs/react-jsx-dev-runtime.development.js"
+
+    node_modules/react/jsx-dev-runtime.js:6:27:
+      6 │ ...le.exports = require('./cjs/react-jsx-dev-runtime.development.js');
+        ╵                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+X [ERROR] Could not resolve "./cjs/react-jsx-runtime.development.js"
+
+    node_modules/react/jsx-runtime.js:6:27:
+      6 │   module.exports = require('./cjs/react-jsx-runtime.development.js');
+        ╵                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+error when starting dev server:
+Error: Build failed with 5 errors:
+error: Cannot read directory "../../..": Access is denied.
+node_modules/react-dom/index.js:37:27: ERROR: Could not resolve "./cjs/react-dom.development.js"
+node_modules/react/index.js:6:27: ERROR: Could not resolve "./cjs/react.development.js"
+node_modules/react/jsx-dev-runtime.js:6:27: ERROR: Could not resolve "./cjs/react-jsx-dev-runtime.development.js"
+node_modules/react/jsx-runtime.js:6:27: ERROR: Could not resolve "./cjs/react-jsx-runtime.development.js"
+    at failureErrorWithLog (C:\Users\Alvin\Desktop\HOUSE OF BORE\frontend\node_modules\esbuild\lib\main.js:1467:15)
+    at C:\Users\Alvin\Desktop\HOUSE OF BORE\frontend\node_modules\esbuild\lib\main.js:926:25
+    at C:\Users\Alvin\Desktop\HOUSE OF BORE\frontend\node_modules\esbuild\lib\main.js:1345:9
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)

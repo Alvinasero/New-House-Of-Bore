@@ -1,0 +1,51 @@
+const homepageContent = {
+  hero: {
+    eyebrow: 'HOUSE OF BORE — EVERYDAY COLLECTION',
+    title: 'A considered wardrobe for everyday living.',
+    description: 'Discover thoughtfully selected pieces that bring confidence, comfort and effortless style to everyday life.',
+    image: 'https://images.unsplash.com/photo-1788641818707-dc8abccf1e94?auto=format&fit=crop&w=1400&q=82',
+    alt: 'Editorial street style in a tailored blazer on a Paris street',
+    credit: 'Enes Dogan',
+    source: 'https://unsplash.com/photos/woman-in-plaid-blazer-leaning-against-lamppost-E66LeYQ3N2o',
+  },
+  featured: {
+    eyebrow: 'A HOUSE OF BORE EDIT',
+    title: 'The Everyday Edit',
+    description: 'Pieces designed to complement your everyday wardrobe, with room for your own point of view.',
+    image: 'https://images.unsplash.com/photo-1773880374017-bfcbec581dc6?auto=format&fit=crop&w=1800&q=88',
+    alt: 'Menswear portrait with sculpted tailoring and dramatic studio light',
+    credit: 'Bjorn Pierre',
+    source: 'https://unsplash.com/photos/young-man-in-a-dark-suit-with-dramatic-lighting-15-vFfn3H5g',
+  },
+  men: {
+    eyebrow: 'THE MENSWEAR EDIT',
+    title: 'Everyday essentials, considered style.',
+    description: 'Easy layers and thoughtful details for wherever the day takes you.',
+    image: 'https://images.unsplash.com/photo-1630697550133-94d69d4a7f7a?auto=format&fit=crop&w=1400&q=88',
+    alt: 'Man in a relaxed grey shirt and neutral trousers on a city street',
+    credit: 'Romello Morris',
+    source: 'https://unsplash.com/photos/man-in-gray-shirt-and-beige-pants-standing-on-sidewalk-during-daytime-LfxQ83wxzMM',
+    to: '/categories/men',
+  },
+  women: {
+    eyebrow: 'THE WOMENSWEAR EDIT',
+    title: 'Style that feels effortlessly yours.',
+    description: 'A softer point of view on daily dressing, made personal by the way you wear it.',
+    image: 'https://images.unsplash.com/photo-1697663426683-530277eb4fbd?auto=format&fit=crop&w=1400&q=88',
+    alt: 'Woman in a light neutral suit, photographed outdoors',
+    credit: 'Sergey Sokolov',
+    source: 'https://unsplash.com/photos/a-woman-in-a-beige-suit-posing-for-a-picture-IJVE2DabHnQ',
+    to: '/categories/women',
+  },
+  campaign: {
+    eyebrow: 'A NOTE ON EVERYDAY STYLE',
+    title: 'Considered, from the first layer to the last.',
+    description: 'Explore a thoughtful mix of clothing, footwear and finishing touches.',
+    image: 'https://images.unsplash.com/photo-1754577060025-9b0831bdc554?auto=format&fit=crop&w=1800&q=88',
+    alt: 'Close editorial view of refined brown tailoring',
+    credit: 'Ochi Ojie',
+    source: 'https://unsplash.com/photos/man-in-a-stylish-suit-poses-for-the-camera-yEwsZOXmgFE',
+  },
+};
+
+export default homepageContent;

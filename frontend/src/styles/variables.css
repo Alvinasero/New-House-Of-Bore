@@ -1,0 +1,34 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Serif+Display:ital@0;1&display=swap');
+
+:root {
+  color-scheme: light;
+  --color-canvas: #f6f4ef;
+  --color-surface: #e9e5dc;
+  --color-surface-raised: #fbfaf7;
+  --color-ink: #24231f;
+  --color-muted: #77746d;
+  --color-subtle: #a7a39a;
+  --color-accent: #686d53;
+  --color-accent-dark: #4f543e;
+  --color-accent-soft: #e3e5db;
+  --color-clay: #b16b52;
+  --color-clay-soft: #f1e4de;
+  --color-border: #d9d5cc;
+  --color-border-strong: #bdb8ad;
+  --color-white: #fffefa;
+  --color-success: #557255;
+  --color-warning: #a56b2c;
+  --color-danger: #9b5148;
+  --font-editorial: 'DM Serif Display', Georgia, serif;
+  --font-ui: 'DM Sans', 'Helvetica Neue', sans-serif;
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px;
+  --space-5: 20px; --space-6: 24px; --space-8: 32px; --space-10: 40px;
+  --space-12: 48px; --space-16: 64px; --space-20: 80px; --space-24: 96px;
+  --container-wide: 1440px; --container-default: 1200px; --container-narrow: 760px;
+  --radius-sm: 2px; --radius-md: 4px; --radius-pill: 999px;
+  --shadow-soft: 0 18px 50px rgb(36 35 31 / 8%);
+  --shadow-modal: 0 28px 90px rgb(25 24 21 / 20%);
+  --transition: 180ms ease;
+  --section-space: clamp(72px, 9vw, 132px);
+  --breakpoint-sm: 600px; --breakpoint-md: 800px; --breakpoint-lg: 1100px; --breakpoint-xl: 1440px;
+}
