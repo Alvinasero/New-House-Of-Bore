@@ -345,6 +345,49 @@ input[type='checkbox'], input[type='radio'], input[type='range'] { accent-color:
 .admin-status-dot { background: var(--color-gold); }
 .admin-range-control select, .admin-range-control input { border-radius: 6px; background: #fff; }
 .brand-story__mark span { color: var(--color-gold); }
+.admin-dashboard { font-family: var(--font-ui); color: var(--admin-text); }
+.admin-dashboard .admin-page-heading h1 {
+  margin: 5px 0 8px;
+  font-family: var(--font-ui);
+  font-size: clamp(2.15rem, 3vw, 2.65rem);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -.045em;
+}
+.admin-dashboard .admin-eyebrow { font-size: .68rem; font-weight: 600; letter-spacing: .15em; }
+.admin-dashboard .admin-page-heading p:not(.admin-eyebrow) { font-size: .84rem; line-height: 1.55; }
+.admin-dashboard .admin-metric { align-items: center; gap: 13px; }
+.admin-dashboard .admin-metric > div { gap: 8px; }
+.admin-dashboard .admin-metric > div > span { font-size: .8rem; font-weight: 500; line-height: 1.35; letter-spacing: .005em; }
+.admin-dashboard .admin-metric strong {
+  font-family: var(--font-ui);
+  font-size: clamp(1.2rem, 1.65vw, 1.55rem);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -.035em;
+  font-variant-numeric: tabular-nums;
+}
+.admin-dashboard .admin-panel__heading h2 { font-size: 1.02rem; font-weight: 600; line-height: 1.35; letter-spacing: -.015em; }
+.admin-dashboard .admin-panel__heading > span,
+.admin-dashboard .admin-panel__heading a,
+.admin-dashboard .admin-empty-note { font-size: .78rem; line-height: 1.5; }
+.admin-dashboard .admin-bar-list li,
+.admin-dashboard .admin-status-list li,
+.admin-dashboard .admin-recent-list li { font-size: .78rem; line-height: 1.45; }
+.admin-dashboard .admin-recent-list strong { font-size: .81rem; font-weight: 600; }
+.admin-dashboard .admin-recent-list small { font-size: .72rem; }
+.admin-dashboard .admin-chart__labels small { font-size: .69rem; }
+.admin-dashboard .admin-chart__labels strong { font-size: .75rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.admin-dashboard .admin-range-control { font-size: .78rem; }
+.admin-dashboard .admin-range-control select,
+.admin-dashboard .admin-range-control input { font-size: .78rem; }
+.admin-dashboard .admin-alert,
+.admin-dashboard .admin-loading { font-size: .82rem; }
+@media (max-width: 620px) {
+  .admin-dashboard .admin-metric > div > span { font-size: .74rem; }
+  .admin-dashboard .admin-metric strong { font-size: clamp(1.05rem, 5vw, 1.35rem); }
+  .admin-dashboard .admin-panel__heading h2 { font-size: .98rem; }
+}
 .brand-logo { display: block; width: 190px; height: auto; }
 .store-wordmark > .brand-logo { width: 184px; }
 .store-wordmark--footer > .brand-logo { width: 192px; }
