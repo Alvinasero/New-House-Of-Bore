@@ -66,3 +66,11 @@ There is no database host or backup interface in this project, so these are owne
 - Login/session failures: inspect API health, HTTPS cookie attributes, allowed origins, and backend session logs; do not weaken cookie or CORS settings as a quick fix.
 - Payment pending/failure: use provider/backend transaction logs and verified callbacks; never mark an order paid from a browser return URL alone.
 - Product image upload failure: inspect backend validation and storage/CDN permissions. Do not make a storage bucket public to bypass authorization.
+
+## Post-launch operating guides
+
+- `DEPLOYMENT_RUNBOOK.md` covers release checks, deployment verification, and frontend rollback.
+- `OPERATIONS_MONITORING.md` records the monitoring plan, current observability gaps, analytics/privacy requirements, and maintenance cadence.
+- `BACKUP_AND_RECOVERY.md` and `DATABASE_MAINTENANCE.md` cover owner-configured backup policy, isolated restore drills, and database checks.
+- `SECURITY_MAINTENANCE.md` and `INCIDENT_RESPONSE.md` cover recurring security reviews and incident handling.
+- `ADMINISTRATOR_HANDOVER.md` includes daily, weekly, and monthly store operations.

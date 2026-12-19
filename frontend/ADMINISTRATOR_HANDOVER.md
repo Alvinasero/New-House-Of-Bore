@@ -53,6 +53,17 @@ The precise fields, upload limits, and image storage provider are defined by the
 - If a save, upload, or status change is ambiguous, verify the server-side record before repeating the action to avoid duplicates.
 - Report unexpected access, payment, inventory, or customer-data behavior to the system owner promptly.
 
+## Administrator operations cadence
+
+- **Each operating day:** review new and pending orders, failed/pending payments, delivery exceptions, low-stock items, and customer support escalations. Verify payment state against server/provider records before acting.
+- **Weekly:** reconcile order, payment, inventory, and fulfillment exceptions; review failed administrative actions and activity records if the backend supplies them; escalate stale records to the service owner.
+- **Monthly:** confirm your access still matches your job, report unused or unexpected accounts, and review report/export handling and customer-data access. The system owner should review the role matrix and audit-log retention.
+- **After an incident or release:** follow the deployment and incident guides; verify the storefront/admin routes and server-backed records before repeating a failed action.
+
+Use the approved operational system for handoffs. Do not store customer exports or credentials in this guide, personal storage, chat, or email.
+
 ## Handover gaps
 
 Before staff use this guide against production, the administrator owner must supply the approved store URL, account provisioning and password reset process, role/permission matrix, product image limits, order/payment escalation contacts, delivery status rules, promotion approval rules, and backend audit/retention behavior. These details were not present in the repository and have not been invented here.
+
+For deployment and monitoring see `DEPLOYMENT_RUNBOOK.md` and `OPERATIONS_MONITORING.md`; for security incidents and recovery see `INCIDENT_RESPONSE.md` and `BACKUP_AND_RECOVERY.md`.

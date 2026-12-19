@@ -3,10 +3,11 @@ import { ChevronDown } from 'lucide-react';
 import { NavLink, Link } from 'react-router-dom';
 import navigation from '../../config/navigation.js';
 import { getCategories } from '../../services/categoryCatalog.js';
+import { isPrimaryNavigationCategory } from '../../utils/navigationCategories.js';
 
 export default function DesktopNavigation() {
   const [shopOpen, setShopOpen] = useState(false);
-  const [categoryLinks, setCategoryLinks] = useState(() => navigation.filter(({ label }) => ['Men', 'Women', 'Accessories'].includes(label)).map((item) => ({ ...item, name: item.label })));
+  const [categoryLinks, setCategoryLinks] = useState([]);
   useEffect(() => { let active = true; getCategories().then((categories) => { if (active && categories.length) setCategoryLinks(categories); }).catch(() => {}); return () => { active = false; }; }, []);
 
   return (
@@ -24,11 +25,11 @@ export default function DesktopNavigation() {
           <div className={`category-dropdown ${shopOpen ? 'category-dropdown--open' : ''}`}>
             <p className="category-dropdown__eyebrow">Explore the edit</p>
             <Link to="/shop" onClick={() => setShopOpen(false)}>Shop all</Link>
-            {categoryLinks.map((category) => <Link key={category.category_id ?? category.slug ?? category.to} to={category.to} onClick={() => setShopOpen(false)}>{category.label ?? category.name}</Link>)}
+            {categoryLinks.filter((category) => !isPrimaryNavigationCategory(category)).map((category) => <Link key={category.category_id ?? category.slug ?? category.to} to={category.to} onClick={() => setShopOpen(false)}>{category.label ?? category.name}</Link>)}
           </div>
         </div>
       ) : (
-        <NavLink key={item.to} to={item.to} end={item.end} className={({ isActive }) => `desktop-navigation__link ${isActive ? 'is-active' : ''}`}>
+        <NavLink key={item.to} to={item.to} end={item.end} className={({ isActive }) => `desktop-navigation__link ${isActive ? 'is-active' : ''} ${item.isAdmin ? 'desktop-navigation__link--admin' : ''}`}>
           {item.label}
         </NavLink>
       ))}

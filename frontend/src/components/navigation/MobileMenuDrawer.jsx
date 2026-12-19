@@ -6,6 +6,7 @@ import CartIndicator from './CartIndicator.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
 import useBodyScrollLock from '../../hooks/useBodyScrollLock.js';
 import { getCategories } from '../../services/categoryCatalog.js';
+import { isPrimaryNavigationCategory } from '../../utils/navigationCategories.js';
 
 export default function MobileMenuDrawer({ open, onClose, onSearchOpen, onCartOpen }) {
   const dialogRef = useRef(null);
@@ -32,8 +33,8 @@ export default function MobileMenuDrawer({ open, onClose, onSearchOpen, onCartOp
           <button className="icon-link" type="button" onClick={onClose} aria-label="Close navigation"><X size={21} /></button>
         </div>
         <nav className="mobile-drawer__links" aria-label="Mobile main navigation">
-          {navigation.map((item) => <NavLink key={item.to} to={item.to} end={item.end} onClick={onClose} className={({ isActive }) => `mobile-drawer__link ${isActive ? 'is-active' : ''}`}>{item.label}</NavLink>)}
-          {categories.filter((category) => !['men', 'women', 'accessories'].includes(category.slug)).map((category) => <NavLink key={category.category_id ?? category.slug} to={category.to} onClick={onClose} className={({ isActive }) => `mobile-drawer__link ${isActive ? 'is-active' : ''}`}>{category.name}</NavLink>)}
+          {navigation.map((item) => <NavLink key={item.to} to={item.to} end={item.end} onClick={onClose} className={({ isActive }) => `mobile-drawer__link ${isActive ? 'is-active' : ''} ${item.isAdmin ? 'mobile-drawer__link--admin' : ''}`}>{item.label}</NavLink>)}
+          {categories.filter((category) => !isPrimaryNavigationCategory(category)).map((category) => <NavLink key={category.category_id ?? category.slug} to={category.to} onClick={onClose} className={({ isActive }) => `mobile-drawer__link ${isActive ? 'is-active' : ''}`}>{category.name}</NavLink>)}
         </nav>
         <div className="mobile-drawer__actions">
           <button className="mobile-drawer__action" type="button" onClick={() => { onClose(); onSearchOpen(); }}><Search size={19} />Search</button>

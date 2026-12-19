@@ -11,12 +11,12 @@ import Spinner from '../components/common/Spinner.jsx';
 import Toast from '../components/common/Toast.jsx';
 
 const swatches = [
-  { name: 'Chalk', token: '--color-canvas', value: '#F6F4EF' },
-  { name: 'Limestone', token: '--color-surface', value: '#E9E5DC' },
-  { name: 'Ink', token: '--color-ink', value: '#24231F' },
-  { name: 'Stone', token: '--color-muted', value: '#77746D' },
-  { name: 'Olive', token: '--color-accent', value: '#686D53' },
-  { name: 'Clay', token: '--color-clay', value: '#B16B52' },
+  { name: 'Warm cream', token: '--color-canvas', value: '#F6F3E8' },
+  { name: 'Limestone', token: '--color-surface', value: '#EAE6D8' },
+  { name: 'Forest', token: '--color-forest', value: '#10271D' },
+  { name: 'Stone', token: '--color-muted', value: '#686A60' },
+  { name: 'Safari gold', token: '--color-gold', value: '#DFA934' },
+  { name: 'Deep gold', token: '--color-gold-dark', value: '#9A711E' },
 ];
 
 export default function DesignSystemPreview() {
@@ -75,7 +75,7 @@ export default function DesignSystemPreview() {
 
         <section className="showcase-section" id="palette">
           <Container>
-            <SectionHeading eyebrow="01 — Colour" title="A palette with a point of view." description="Warm neutrals ground the experience; a muted olive and sun-warmed clay bring just enough character." action={<span className="section-count">06 / TOKENS</span>} />
+            <SectionHeading eyebrow="01 — Colour" title="A palette with a point of view." description="Warm cream grounds the experience, while forest green and safari gold bring depth and character." action={<span className="section-count">06 / TOKENS</span>} />
             <div className="swatch-grid">
               {swatches.map((swatch, index) => <article className={`swatch-card ${index < 2 ? 'swatch-card--light' : ''}`} key={swatch.name}>
                 <div className="swatch-card__colour" style={{ backgroundColor: `var(${swatch.token})` }}><span>{String(index + 1).padStart(2, '0')}</span></div>
@@ -90,7 +90,7 @@ export default function DesignSystemPreview() {
           <Container className="type-showcase">
             <div className="type-showcase__intro"><p className="eyebrow">02 — Typography</p><h2 className="type-section">Words with room<br />to breathe.</h2><p>Editorial serif meets a clear, modern sans. A pairing made to balance feeling with function.</p><a href="#components" className="inline-link">See it in use <ArrowRight size={14} /></a></div>
             <div className="type-specimens">
-              <div className="type-specimen type-specimen--display"><div className="type-specimen__meta"><span>DISPLAY / 01</span><span>DM SERIF DISPLAY</span></div><p>Quietly<br /><em>distinct.</em></p></div>
+              <div className="type-specimen type-specimen--display"><div className="type-specimen__meta"><span>DISPLAY / 01</span><span>CORMORANT GARAMOND</span></div><p>Quietly<br /><em>distinct.</em></p></div>
               <div className="type-specimen type-specimen--sans"><div className="type-specimen__meta"><span>BODY / 02</span><span>DM SANS</span></div><p>Form follows feeling. Thoughtful essentials, made to move with you.</p></div>
               <div className="type-specimen__scale"><span>PAGE HEADING <strong>Clarity in every detail</strong></span><span>PRODUCT TITLE <strong>The Everyday Shirt</strong></span><span>LABEL <strong>NEW ARRIVALS</strong></span></div>
             </div>
