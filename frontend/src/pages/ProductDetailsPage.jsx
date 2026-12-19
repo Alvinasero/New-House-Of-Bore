@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { Share2 } from 'lucide-react';
 import Container from '../components/common/Container.jsx';
 import Spinner from '../components/common/Spinner.jsx';
 import Toast from '../components/common/Toast.jsx';
@@ -33,6 +34,7 @@ export default function ProductDetailsPage() {
   const [notice, setNotice] = useState(null);
   const [formError, setFormError] = useState('');
   const [loadError, setLoadError] = useState('');
+  const [shareFeedback, setShareFeedback] = useState('');
   const addLock = useRef(false);
   const selectionRef = useRef({ colour: '', size: '' });
 
@@ -136,6 +138,28 @@ export default function ProductDetailsPage() {
   const displayQuantity = selectedVariant ? availableQuantity : null;
   const canPurchase = hasAnyStock && !(selectedVariant && availableQuantity < 1);
 
+  const shareProduct = async () => {
+    const url = window.location.href;
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: product.name, text: `Discover ${product.name} at House of Bore.`, url });
+        setShareFeedback('');
+        return;
+      }
+      if (!navigator.clipboard?.writeText) throw new Error('Clipboard unavailable');
+      await navigator.clipboard.writeText(url);
+      setShareFeedback('Product link copied.');
+    } catch (error) {
+      if (error?.name === 'AbortError') return;
+      try {
+        await navigator.clipboard.writeText(url);
+        setShareFeedback('Product link copied.');
+      } catch {
+        setShareFeedback('Sharing is unavailable here. Copy the page address to share this piece.');
+      }
+    }
+  };
+
   const handleAddToBag = () => {
     if (addLock.current) return;
     setNotice(null);
@@ -198,6 +222,7 @@ export default function ProductDetailsPage() {
         <section className="product-information" aria-labelledby="product-name">
           <p className="product-information__category">{product.category}</p>
           <h1 id="product-name">{product.name}</h1>
+          <div className="product-sharing"><button type="button" onClick={shareProduct}><Share2 size={16} aria-hidden="true" />Share this piece</button><span role="status" aria-live="polite">{shareFeedback}</span></div>
           <p className="product-information__sku">{selectedVariant?.sku ?? (selectedSize ? 'Selected variant unavailable' : 'Select a size to view sample SKU')}</p>
           <ProductPrice price={selectedVariant?.price ?? product.base_price} originalPrice={product.original_price} />
           {product.is_demo && <p className="product-information__demo">Demonstration product · sample price and stock, not live inventory</p>}

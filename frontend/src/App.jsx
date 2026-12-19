@@ -71,6 +71,11 @@ export default function App() {
       '/contact': 'Contact House of Bore customer care.', '/delivery': 'Find delivery information for House of Bore orders.',
       '/returns': 'Find returns and exchange information for House of Bore orders.',
     };
+    const categoryAliases = {
+      '/categories/men': '/men', '/categories/women': '/women',
+      '/categories/shoes': '/shoes', '/categories/accessories': '/accessories',
+    };
+    const canonicalPath = categoryAliases[pathname] || pathname;
     const title = pathname.startsWith('/admin') ? 'Administration | House of Bore'
       : pathname.startsWith('/account') ? 'Your Account | House of Bore'
         : pathname.startsWith('/checkout') ? 'Checkout | House of Bore'
@@ -78,8 +83,8 @@ export default function App() {
             : pathname.startsWith('/payment/') ? 'Payment | House of Bore'
               : pathname.startsWith('/order-confirmation/') ? 'Order Status | House of Bore'
                 : /^\/(product|products)\//.test(pathname) ? 'Product | House of Bore'
-                  : titles[pathname] || 'Page Not Found | House of Bore';
-    setPageMetadata({ title, description: descriptions[pathname] || 'Considered clothing, footwear and accessories for everyday living.', path: pathname, image: pathname === '/' ? homepageContent.hero.image : undefined, noIndex,
+                  : titles[canonicalPath] || 'Page Not Found | House of Bore';
+    setPageMetadata({ title, description: descriptions[canonicalPath] || 'Considered clothing, footwear and accessories for everyday living.', path: canonicalPath, image: pathname === '/' ? homepageContent.hero.image : undefined, noIndex,
       structuredData: pathname === '/' && !noIndex && siteBaseUrl() ? [{ '@context': 'https://schema.org', '@type': 'Organization', name: 'House of Bore', url: siteBaseUrl() }, { '@context': 'https://schema.org', '@type': 'WebSite', name: 'House of Bore', url: siteBaseUrl(), potentialAction: { '@type': 'SearchAction', target: `${siteBaseUrl()}/search?q={search_term_string}`, 'query-input': 'required name=search_term_string' } }] : [] });
   }, [pathname]);
 
