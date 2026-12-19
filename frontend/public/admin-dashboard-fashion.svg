@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 520" fill="none">
+  <defs>
+    <linearGradient id="studio" x1="0" y1="0" x2="1600" y2="520" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#d5d1c5"/>
+      <stop offset=".56" stop-color="#c4c4bc"/>
+      <stop offset="1" stop-color="#e4e1d8"/>
+    </linearGradient>
+    <linearGradient id="window" x1="1050" y1="0" x2="1540" y2="420" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#e9e7df"/>
+      <stop offset="1" stop-color="#bfc4be"/>
+    </linearGradient>
+    <linearGradient id="jacket" x1="1040" y1="230" x2="1430" y2="520" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#233a2e"/>
+      <stop offset="1" stop-color="#0b1d15"/>
+    </linearGradient>
+    <linearGradient id="skin" x1="1180" y1="88" x2="1280" y2="246" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#d4ab89"/>
+      <stop offset="1" stop-color="#ad795e"/>
+    </linearGradient>
+    <filter id="soft" x="850" y="0" width="750" height="540" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse">
+      <feGaussianBlur stdDeviation="18"/>
+    </filter>
+  </defs>
+  <path fill="url(#studio)" d="M0 0h1600v520H0z"/>
+  <path fill="url(#window)" d="M970 0h630v400H970z"/>
+  <path fill="#f5f2e9" fill-opacity=".48" d="M1020 0h8v400h-8zM1320 0h7v400h-7zM970 224h630v7H970z"/>
+  <path fill="#a8aaa4" fill-opacity=".55" d="M963 0h9v419h-9zM1590 0h10v420h-10zM1000 395h600v9h-600z"/>
+  <ellipse cx="1240" cy="493" fill="#344238" fill-opacity=".24" rx="288" ry="30" filter="url(#soft)"/>
+  <path fill="#533e32" d="M1202 192h91v90h-91z"/>
+  <path fill="url(#skin)" d="M1178 105c0-49 25-79 64-79 43 0 68 32 68 82v45c0 49-27 82-67 82-39 0-65-33-65-81v-49Z"/>
+  <path fill="#101815" d="M1175 130c-6-77 22-111 73-111 53 0 77 39 72 105-17-12-28-34-34-55-24 24-61 39-111 41v20Z"/>
+  <path fill="#101815" d="M1177 122h15v96h-15zm126-4h14v96h-14z"/>
+  <path stroke="#704c3b" stroke-linecap="round" stroke-width="3" d="M1205 133h20m45 0h19"/>
+  <path stroke="#875d4b" stroke-linecap="round" stroke-width="2.5" d="M1240 182c9 5 19 5 28 0"/>
+  <path fill="url(#jacket)" d="M1125 237c28-25 63-37 105-37 44 0 83 14 113 42l58 278h-440l43-221c20-31 59-53 121-62Z"/>
+  <path fill="#f0eee5" d="m1228 203 36 4 28 65-39 78-54-83 29-64Z"/>
+  <path fill="#14291f" d="m1202 211 26-8 20 56-48 96-47-91 49-53Zm62-4 20 7 33 50-43 91-28-96 18-52Z"/>
+  <path stroke="#7f8a78" stroke-opacity=".6" stroke-width="2" d="m1202 213 27 45m55-44-35 45m-80 48 49 97m97-91-46 91"/>
+  <path fill="#b88735" fill-opacity=".88" d="M1338 380h4v14h-4zm0 31h4v14h-4z"/>
+  <path fill="#f0ede3" fill-opacity=".3" d="M0 0h540v520H0z"/>
+</svg>
