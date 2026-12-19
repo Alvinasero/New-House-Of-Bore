@@ -6,6 +6,7 @@ import CheckoutProgress from '../components/checkout/CheckoutProgress.jsx';
 import OrderSummary from '../components/checkout/OrderSummary.jsx';
 import { useCart } from '../context/CartContext.jsx';
 import { useCheckout } from '../context/CheckoutContext.jsx';
+import BrandLogo from '../components/common/BrandLogo.jsx';
 
 const titles = { information: 'Your information', delivery: 'Delivery details', payment: 'Payment method', review: 'Review your order' };
 
@@ -19,7 +20,7 @@ export default function CheckoutLayout() {
   if (!items.length) return <Navigate to="/cart" replace state={{ notice: 'Add a piece to your bag to begin checkout.' }} />;
 
   return <div className="checkout-page"><Container size="wide">
-    <div className="checkout-topbar"><Link className="checkout-wordmark" to="/">HOUSE OF BORE</Link><span>Secure checkout</span></div>
+    <div className="checkout-topbar"><Link className="checkout-wordmark" to="/" aria-label="House of Bore home"><BrandLogo variant="dark" /></Link><span>Secure checkout</span></div>
     <CheckoutProgress active={currentStage} completed={completedStages} />
     <div className="checkout-columns">
       <main className="checkout-main"><div className="checkout-stage-heading"><p className="eyebrow">CHECKOUT · {currentStage.toUpperCase()}</p><h1>{title}</h1></div><Outlet /></main>

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-labelledby="title">
+  <title id="title">House of Bore monogram</title>
+  <rect width="120" height="120" rx="60" fill="#10271d"/>
+  <path d="M20 99V59a40 40 0 0 1 80 0v40M20 99h80" fill="none" stroke="#dfa934" stroke-width="2"/>
+  <text x="60" y="80" fill="#dfa934" font-family="Georgia, 'Times New Roman', serif" font-size="39" letter-spacing="-4" text-anchor="middle">HB</text>
+</svg>

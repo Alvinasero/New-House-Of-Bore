@@ -7,6 +7,7 @@ import HeaderActions from './HeaderActions.jsx';
 import MobileNavigation from './MobileNavigation.jsx';
 import SearchOverlay from './SearchOverlay.jsx';
 import MiniCartDrawer from '../cart/MiniCartDrawer.jsx';
+import BrandLogo from '../common/BrandLogo.jsx';
 
 export default function StoreHeader() {
   const [searchOpen, setSearchOpen] = useState(false);
@@ -28,7 +29,7 @@ export default function StoreHeader() {
       <header className={`store-header ${scrolled ? 'store-header--scrolled' : ''}`}>
         <div className="store-header__inner container container--wide">
           <MobileNavigation onSearchOpen={() => setSearchOpen(true)} onCartOpen={openCart} />
-          <Link className="store-wordmark" to="/" aria-label="House of Bore home"><span>HOUSE OF BORE</span></Link>
+          <Link className="store-wordmark" to="/" aria-label="House of Bore home"><BrandLogo /></Link>
           <DesktopNavigation />
           <HeaderActions onSearchOpen={() => setSearchOpen(true)} onCartOpen={openCart} />
         </div>

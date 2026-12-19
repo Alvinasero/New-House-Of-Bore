@@ -7,6 +7,7 @@ import { useAuth } from '../../context/AuthContext.jsx';
 import useBodyScrollLock from '../../hooks/useBodyScrollLock.js';
 import { getCategories } from '../../services/categoryCatalog.js';
 import { isPrimaryNavigationCategory } from '../../utils/navigationCategories.js';
+import BrandLogo from '../common/BrandLogo.jsx';
 
 export default function MobileMenuDrawer({ open, onClose, onSearchOpen, onCartOpen }) {
   const dialogRef = useRef(null);
@@ -29,7 +30,7 @@ export default function MobileMenuDrawer({ open, onClose, onSearchOpen, onCartOp
     }}>
       <div className="mobile-drawer__panel">
         <div className="mobile-drawer__header">
-          <Link className="store-wordmark store-wordmark--drawer" to="/" onClick={onClose} aria-label="House of Bore home"><span>HOUSE OF BORE</span></Link>
+          <Link className="store-wordmark store-wordmark--drawer" to="/" onClick={onClose} aria-label="House of Bore home"><BrandLogo variant="dark" /></Link>
           <button className="icon-link" type="button" onClick={onClose} aria-label="Close navigation"><X size={21} /></button>
         </div>
         <nav className="mobile-drawer__links" aria-label="Mobile main navigation">

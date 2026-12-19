@@ -28,7 +28,11 @@ const parseParams = (params, routeCategory) => ({
   search: params.get('q') || '',
 });
 const selectedCount = (filters) => filters.categories.length + filters.sizes.length + filters.colours.length + Number(Boolean(filters.minPrice || filters.maxPrice)) + Number(filters.availability !== 'all');
-const sameFilters = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const sameFilters = (a, b) => ['categories', 'sizes', 'colours'].every((field) => {
+  const left = a?.[field] ?? [];
+  const right = b?.[field] ?? [];
+  return left.length === right.length && left.every((value, index) => value === right[index]);
+}) && ['minPrice', 'maxPrice', 'availability', 'search'].every((field) => a?.[field] === b?.[field]);
 const buildParams = (filters, sortBy, omitRouteCategory = false) => {
   const params = new URLSearchParams();
   if (filters.search.trim()) params.set('q', filters.search.trim());
@@ -71,10 +75,10 @@ export default function ShopPage({ categoryPreset = '' }) {
   // URL is the shareable state boundary; browser back/forward restores filters and sorting.
   useEffect(() => {
     const nextFilters = parseParams(new URLSearchParams(location.search), routeCategory);
-    if (!sameFilters(filters, nextFilters)) setFilters(nextFilters);
+    setFilters((current) => sameFilters(current, nextFilters) ? current : nextFilters);
     const requestedSort = new URLSearchParams(location.search).get('sort');
     const nextSort = ['featured', 'newest', 'price-asc', 'price-desc', 'name-asc', 'name-desc'].includes(requestedSort) ? requestedSort : 'featured';
-    if (sortBy !== nextSort) setSortBy(nextSort);
+    setSortBy((current) => current === nextSort ? current : nextSort);
     // State is compared before updating, so locally-written query changes do not loop.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [location.pathname, location.search, routeCategory]);

@@ -4,6 +4,7 @@ import Container from '../common/Container.jsx';
 import storeSettings from '../../config/storeSettings.js';
 import FooterColumn from './FooterColumn.jsx';
 import SocialLinks from './SocialLinks.jsx';
+import BrandLogo from '../common/BrandLogo.jsx';
 
 const shopLinks = [
   { label: 'Shop all', to: '/shop' }, { label: 'Men', to: '/categories/men' },
@@ -23,7 +24,7 @@ export default function StoreFooter() {
       <Container size="wide">
         <div className="store-footer__main">
           <section className="footer-brand">
-            <Link className="store-wordmark store-wordmark--footer" to="/" aria-label="House of Bore home"><span>HOUSE OF BORE</span></Link>
+            <Link className="store-wordmark store-wordmark--footer" to="/" aria-label="House of Bore home"><BrandLogo /></Link>
             <p>{storeSettings.description}</p>
             <SocialLinks links={storeSettings.socialLinks} />
           </section>

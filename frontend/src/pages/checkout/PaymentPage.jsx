@@ -9,6 +9,7 @@ import Spinner from '../../components/common/Spinner.jsx';
 import { useCheckout } from '../../context/CheckoutContext.jsx';
 import { isPaymentApiConfigured, paymentService } from '../../services/paymentService.js';
 import { isPaymentSuccessful, normalizePaymentStatus, paymentProviderCode, paymentStatusLabel } from '../../utils/paymentStatus.js';
+import BrandLogo from '../../components/common/BrandLogo.jsx';
 import { validateKenyanPhone } from '../../utils/customerValidation.js';
 
 const currency = new Intl.NumberFormat('en-KE', { style: 'currency', currency: 'KES', currencyDisplay: 'code', maximumFractionDigits: 0 });
@@ -188,7 +189,7 @@ export default function PaymentPage() {
 
   const waitingForMpesa = provider === 'mpesa' && ['pending', 'processing'].includes(status) && Boolean(payment?.checkout_request_id);
   return <div className="payment-page"><Container size="narrow">
-    <div className="payment-topline"><Link className="checkout-wordmark" to="/">HOUSE OF BORE</Link><span><LockKeyhole size={14} /> Secure payment</span></div>
+    <div className="payment-topline"><Link className="checkout-wordmark" to="/" aria-label="House of Bore home"><BrandLogo variant="dark" /></Link><span><LockKeyhole size={14} /> Secure payment</span></div>
     <section className={`payment-panel payment-panel--${status}`} aria-labelledby="payment-title">
       <p className="eyebrow">ORDER {order.order_number}</p><h1 id="payment-title">{isPaymentSuccessful(status) ? 'Payment confirmed' : waitingForMpesa ? 'Approve payment on your phone' : 'Complete your payment'}</h1>
       <div className="payment-amount"><span>Amount payable</span><strong>{amountText}</strong><small>{payment?.currency ?? order.currency ?? 'KES'}</small></div>

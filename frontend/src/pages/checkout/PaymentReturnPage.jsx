@@ -6,6 +6,7 @@ import CheckoutNotice from '../../components/checkout/CheckoutNotice.jsx';
 import Spinner from '../../components/common/Spinner.jsx';
 import { paymentService } from '../../services/paymentService.js';
 import { paymentProviderCode } from '../../utils/paymentStatus.js';
+import BrandLogo from '../../components/common/BrandLogo.jsx';
 
 const allowedReturnFields = ['transaction_id', 'tx_ref', 'status', 'reference', 'token', 'PayerID', 'paymentId', 'cancel', 'error'];
 
@@ -35,7 +36,7 @@ export default function PaymentReturnPage() {
   }, [orderNumber, provider, search, navigate]);
 
   return <div className="payment-page"><Container size="narrow">
-    <div className="payment-topline"><Link className="checkout-wordmark" to="/">HOUSE OF BORE</Link><span><ShieldCheck size={14} /> Secure payment verification</span></div>
+    <div className="payment-topline"><Link className="checkout-wordmark" to="/" aria-label="House of Bore home"><BrandLogo variant="dark" /></Link><span><ShieldCheck size={14} /> Secure payment verification</span></div>
     <section className="payment-panel" aria-live="polite">
       <p className="eyebrow">PAYMENT RETURN</p>
       <h1>{error ? 'Payment status needs attention' : 'Verifying your payment'}</h1>
