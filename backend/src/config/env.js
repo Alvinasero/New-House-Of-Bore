@@ -1,0 +1,22 @@
+import 'dotenv/config';
+import { z } from 'zod';
+
+const schema = z.object({
+  NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+  PORT: z.coerce.number().int().min(1).max(65535).default(3000),
+  DATABASE_URL: z.string().url().refine((value) => value.startsWith('postgresql://') || value.startsWith('postgres://'), 'DATABASE_URL must be a PostgreSQL connection URL.'),
+  FRONTEND_URL: z.string().min(1).default('http://localhost:5173'),
+  SESSION_SECRET: z.string().min(32, 'SESSION_SECRET must contain at least 32 characters.'),
+});
+
+export function readEnv(source = process.env) {
+  const result = schema.safeParse(source);
+  if (!result.success) {
+    const details = result.error.issues.map(({ path, message }) => `${path.join('.')}: ${message}`).join('; ');
+    throw new Error(`Invalid backend environment configuration: ${details}`);
+  }
+  return {
+    ...result.data,
+    FRONTEND_ORIGINS: result.data.FRONTEND_URL.split(',').map((origin) => origin.trim()).filter(Boolean),
+  };
+}
