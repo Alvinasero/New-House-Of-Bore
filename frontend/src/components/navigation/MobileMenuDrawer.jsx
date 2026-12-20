@@ -33,9 +33,13 @@ export default function MobileMenuDrawer({ open, onClose, onSearchOpen, onCartOp
           <Link className="store-wordmark store-wordmark--drawer" to="/" onClick={onClose} aria-label="House of Bore home"><BrandLogo variant="dark" /></Link>
           <button className="icon-link" type="button" onClick={onClose} aria-label="Close navigation"><X size={21} /></button>
         </div>
-        <nav className="mobile-drawer__links" aria-label="Mobile main navigation">
-          {navigation.map((item) => <NavLink key={item.to} to={item.to} end={item.end} onClick={onClose} className={({ isActive }) => `mobile-drawer__link ${isActive ? 'is-active' : ''} ${item.isAdmin ? 'mobile-drawer__link--admin' : ''}`}>{item.label}</NavLink>)}
-          {categories.filter((category) => !isPrimaryNavigationCategory(category)).map((category) => <NavLink key={category.category_id ?? category.slug} to={category.to} onClick={onClose} className={({ isActive }) => `mobile-drawer__link ${isActive ? 'is-active' : ''}`}>{category.name}</NavLink>)}
+        <nav className="mobile-drawer__links" aria-label="Mobile main navigation" tabIndex="0">
+          <div className="mobile-drawer__track">
+            {[false, true].map((duplicate) => <div className="mobile-drawer__sequence" key={String(duplicate)} aria-hidden={duplicate || undefined} inert={duplicate || undefined}>
+              {navigation.map((item) => <NavLink key={item.to} to={item.to} end={item.end} onClick={onClose} className={({ isActive }) => `mobile-drawer__link ${isActive ? 'is-active' : ''} ${item.isAdmin ? 'mobile-drawer__link--admin' : ''}`}>{item.label}</NavLink>)}
+              {categories.filter((category) => !isPrimaryNavigationCategory(category)).map((category) => <NavLink key={category.category_id ?? category.slug} to={category.to} onClick={onClose} className={({ isActive }) => `mobile-drawer__link ${isActive ? 'is-active' : ''}`}>{category.name}</NavLink>)}
+            </div>)}
+          </div>
         </nav>
         <div className="mobile-drawer__actions">
           <button className="mobile-drawer__action" type="button" onClick={() => { onClose(); onSearchOpen(); }}><Search size={19} />Search</button>

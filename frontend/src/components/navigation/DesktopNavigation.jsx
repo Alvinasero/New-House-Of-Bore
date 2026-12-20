@@ -10,8 +10,8 @@ export default function DesktopNavigation() {
   const [categoryLinks, setCategoryLinks] = useState([]);
   useEffect(() => { let active = true; getCategories().then((categories) => { if (active && categories.length) setCategoryLinks(categories); }).catch(() => {}); return () => { active = false; }; }, []);
 
-  return (
-    <nav className="desktop-navigation" aria-label="Main navigation">
+  const renderLinks = (duplicate = false) => (
+    <div className="desktop-navigation__sequence" aria-hidden={duplicate || undefined} inert={duplicate || undefined}>
       {navigation.map((item) => item.hasCategories ? (
         <div className="desktop-navigation__shop" key={item.to} onMouseEnter={() => setShopOpen(true)} onMouseLeave={() => setShopOpen(false)} onBlur={(event) => {
           if (!event.currentTarget.contains(event.relatedTarget)) setShopOpen(false);
@@ -33,6 +33,15 @@ export default function DesktopNavigation() {
           {item.label}
         </NavLink>
       ))}
+    </div>
+  );
+
+  return (
+    <nav className="desktop-navigation" aria-label="Main navigation" tabIndex="0">
+      <div className="desktop-navigation__track">
+        {renderLinks()}
+        {renderLinks(true)}
+      </div>
     </nav>
   );
 }

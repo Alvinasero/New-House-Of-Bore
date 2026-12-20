@@ -13,9 +13,24 @@ export default function StoreHeader() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [cartOpen, setCartOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [hidden, setHidden] = useState(false);
 
   useEffect(() => {
-    const updateScroll = () => setScrolled(window.scrollY > 24);
+    let previousY = window.scrollY;
+    const updateScroll = () => {
+      const currentY = window.scrollY;
+      setScrolled(currentY > 24);
+
+      if (currentY <= 24) {
+        setHidden(false);
+      } else if (currentY - previousY > 3) {
+        setHidden(true);
+      } else if (previousY - currentY > 3) {
+        setHidden(false);
+      }
+
+      previousY = currentY;
+    };
     updateScroll();
     window.addEventListener('scroll', updateScroll, { passive: true });
     return () => window.removeEventListener('scroll', updateScroll);
@@ -27,7 +42,7 @@ export default function StoreHeader() {
   return (
     <>
       <AnnouncementBar message={storeSettings.announcement} />
-      <header className={`store-header ${scrolled ? 'store-header--scrolled' : ''}`}>
+      <header className={`store-header ${scrolled ? 'store-header--scrolled' : ''} ${hidden ? 'store-header--hidden' : ''}`}>
         <div className="store-header__inner container container--wide">
           <MobileNavigation onSearchOpen={openSearch} onCartOpen={openCart} />
           <Link className="store-wordmark" to="/" aria-label="House of Bore home"><BrandLogo /></Link>
