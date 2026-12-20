@@ -212,9 +212,6 @@ input[type='checkbox'], input[type='radio'], input[type='range'] { accent-color:
   position: relative;
   isolation: isolate;
   background-color: var(--color-forest);
-  background-image: linear-gradient(135deg, rgb(8 29 20 / 64%), rgb(8 29 20 / 42%)), url('/admin-dashboard-background.jpeg');
-  background-position: center, center 54%;
-  background-size: cover;
 }
 .admin-login-card {
   background: rgb(255 253 246 / 94%);
@@ -362,32 +359,24 @@ input[type='checkbox'], input[type='radio'], input[type='range'] { accent-color:
 .admin-dashboard { font-family: var(--font-ui); color: var(--admin-text); }
 .admin-dashboard .admin-page-heading {
   position: relative;
-  min-height: 220px;
+  min-height: 0;
   align-items: center;
   gap: 24px;
   margin-bottom: 24px;
-  padding: clamp(24px, 4vw, 44px);
-  overflow: hidden;
-  border: 1px solid rgb(255 253 246 / 16%);
-  border-radius: 14px;
-  color: #fffdf6;
-  background-color: var(--color-forest);
-  background: var(--color-forest);
+  padding: 0;
+  color: var(--admin-text);
+  background: transparent;
 }
-.admin-dashboard .admin-page-heading__image { position: absolute; z-index: 0; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 54%; }
-.admin-dashboard .admin-page-heading::before { position: absolute; z-index: 1; inset: 0; content: ''; pointer-events: none; background: linear-gradient(90deg, rgb(8 29 20 / 78%) 0%, rgb(8 29 20 / 48%) 54%, rgb(8 29 20 / 20%) 100%); }
-.admin-dashboard .admin-page-heading > * { position: relative; z-index: 1; }
-.admin-dashboard .admin-page-heading > .admin-page-heading__image { position: absolute; z-index: 0; }
-.admin-dashboard .admin-page-heading h1 { color: #fffdf6; }
-.admin-dashboard .admin-page-heading .admin-eyebrow { color: var(--color-gold); }
-.admin-dashboard .admin-page-heading p:not(.admin-eyebrow) { color: rgb(255 253 246 / 84%); }
-.admin-dashboard .admin-page-heading .admin-range-control { color: #fffdf6; }
+.admin-dashboard .admin-page-heading h1 { color: var(--admin-text); }
+.admin-dashboard .admin-page-heading .admin-eyebrow { color: var(--color-accent-dark); }
+.admin-dashboard .admin-page-heading p:not(.admin-eyebrow) { color: var(--admin-muted); }
+.admin-dashboard .admin-page-heading .admin-range-control { color: var(--admin-text); }
 .admin-dashboard .admin-page-heading .admin-range-control select,
 .admin-dashboard .admin-page-heading .admin-range-control input {
-  border-color: rgb(255 253 246 / 36%);
-  color: #fffdf6;
-  background: rgb(8 29 20 / 68%);
-  backdrop-filter: blur(8px);
+  border-color: var(--admin-line);
+  color: var(--admin-text);
+  background: var(--admin-panel);
+  backdrop-filter: none;
 }
 .admin-dashboard .admin-page-heading .admin-range-control option { color: var(--color-ink); background: #fffdf6; }
 .admin-dashboard .admin-page-heading h1 {
@@ -428,7 +417,7 @@ input[type='checkbox'], input[type='radio'], input[type='range'] { accent-color:
 .admin-dashboard .admin-alert,
 .admin-dashboard .admin-loading { font-size: .82rem; }
 @media (max-width: 620px) {
-  .admin-dashboard .admin-page-heading { min-height: 250px; gap: 18px; padding: 24px 20px; }
+  .admin-dashboard .admin-page-heading { min-height: 0; gap: 18px; padding: 0; }
   .admin-dashboard .admin-page-heading h1 { font-size: clamp(2rem, 9vw, 2.5rem); }
   .admin-dashboard .admin-page-heading .admin-range-control { gap: 6px; }
   .admin-dashboard .admin-metric > div > span { font-size: .74rem; }
