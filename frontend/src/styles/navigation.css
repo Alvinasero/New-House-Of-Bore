@@ -36,6 +36,13 @@
 .header-actions { display: flex; align-items: center; justify-self: end; gap: 8px; }
 .icon-link { position: relative; display: inline-flex; min-width: 42px; min-height: 42px; align-items: center; justify-content: center; gap: 11px; padding: 0; border: 0; color: var(--color-ink); background: transparent; cursor: pointer; transition: color var(--transition); }
 .icon-link:hover { color: var(--color-accent); }
+.header-account-link--signin { min-height: 40px; gap: 9px; padding: 0 14px; border: 1px solid rgb(154 116 37 / 48%); border-radius: var(--radius-sm); color: var(--color-ink); background: var(--color-accent-soft); font-size: .68rem; font-weight: 600; letter-spacing: .015em; transition: color var(--transition), background-color var(--transition), border-color var(--transition), box-shadow var(--transition); }
+.header-account-link--signin:hover { border-color: var(--color-ink); color: var(--color-white); background: var(--color-ink); box-shadow: 0 4px 12px rgb(16 39 29 / 12%); }
+.header-account-link--signin .header-account-link__arrow { margin-left: 1px; transition: transform var(--transition); }
+.header-account-link--signin:hover .header-account-link__arrow { transform: translate(2px, -2px); }
+.header-account-link--signin:focus-visible, .mobile-account-link:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; }
+.mobile-account-link { border-radius: var(--radius-sm); transition: color var(--transition), background-color var(--transition), padding var(--transition); }
+.mobile-account-link:hover { padding-left: 9px; color: var(--color-accent-dark); background: var(--color-accent-soft); }
 .cart-indicator__count { position: absolute; top: 4px; right: 2px; display: grid; min-width: 15px; height: 15px; place-items: center; padding: 0 3px; border-radius: 50%; color: var(--color-white); background: var(--color-accent); font-size: .5rem; line-height: 1; }
 .cart-indicator__label { color: var(--color-ink); font-size: .8rem; }
 .mobile-navigation-trigger { display: none; }
@@ -138,6 +145,7 @@
 }
 @media (max-width: 600px) {
   .auth-required__actions { grid-template-columns: 1fr; }
+  .header-account-link--signin { min-height: 36px; gap: 6px; padding-inline: 9px; font-size: .62rem; }
   .announcement-bar { min-height: 30px; padding-inline: 34px; }
   .announcement-bar p { font-size: .52rem; letter-spacing: .06em; }
   .announcement-bar__dismiss { right: 5px; width: 26px; }

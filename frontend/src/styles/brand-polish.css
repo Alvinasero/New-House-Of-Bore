@@ -30,6 +30,9 @@ body { font-size: 16px; line-height: 1.65; }
 .cart-indicator__count { color: var(--color-forest); background: var(--color-gold); }
 .header-actions { gap: 11px; }
 .icon-link { min-width: 44px; min-height: 44px; }
+.header-actions .header-account-link--signin { flex: 0 0 auto; gap: 8px; padding-inline: 14px; border-color: var(--color-gold); color: var(--color-forest); background: var(--color-gold); font-size: .7rem; white-space: nowrap; }
+.header-actions .header-account-link--signin:hover { border-color: #f0c867; color: var(--color-forest); background: #f0c867; }
+.header-actions .header-account-link--signin:focus-visible { outline-color: var(--color-gold); }
 .store-footer { background: var(--color-forest); }
 .footer-column a:hover, .social-links a:hover, .store-footer__bottom a:hover { color: var(--color-gold); }
 .footer-column h2 { font-size: .68rem; }

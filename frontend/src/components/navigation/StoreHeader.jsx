@@ -8,16 +8,11 @@ import MobileNavigation from './MobileNavigation.jsx';
 import SearchOverlay from './SearchOverlay.jsx';
 import MiniCartDrawer from '../cart/MiniCartDrawer.jsx';
 import BrandLogo from '../common/BrandLogo.jsx';
-import AuthRequiredModal from '../auth/AuthRequiredModal.jsx';
-import { useAuth } from '../../context/AuthContext.jsx';
 
 export default function StoreHeader() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [cartOpen, setCartOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [gateDestination, setGateDestination] = useState('/');
-  const [gateOpen, setGateOpen] = useState(false);
-  const { isAuthenticated } = useAuth();
 
   useEffect(() => {
     const updateScroll = () => setScrolled(window.scrollY > 24);
@@ -25,14 +20,8 @@ export default function StoreHeader() {
     window.addEventListener('scroll', updateScroll, { passive: true });
     return () => window.removeEventListener('scroll', updateScroll);
   }, []);
-  const requestAccess = useCallback((path) => {
-    if (isAuthenticated) return true;
-    setGateDestination(path);
-    setGateOpen(true);
-    return false;
-  }, [isAuthenticated]);
-  const openCart = useCallback(() => { if (requestAccess('/cart')) setCartOpen(true); }, [requestAccess]);
-  const openSearch = useCallback(() => { if (requestAccess('/search')) setSearchOpen(true); }, [requestAccess]);
+  const openCart = useCallback(() => setCartOpen(true), []);
+  const openSearch = useCallback(() => setSearchOpen(true), []);
   const closeCart = useCallback(() => setCartOpen(false), []);
 
   return (
@@ -48,7 +37,6 @@ export default function StoreHeader() {
       </header>
       <SearchOverlay open={searchOpen} onClose={() => setSearchOpen(false)} />
       <MiniCartDrawer open={cartOpen} onClose={closeCart} />
-      <AuthRequiredModal open={gateOpen} destination={gateDestination} onClose={() => setGateOpen(false)} />
     </>
   );
 }

@@ -11,6 +11,8 @@ import { isPaymentApiConfigured, paymentService } from '../../services/paymentSe
 import { isPaymentSuccessful, normalizePaymentStatus, paymentProviderCode, paymentStatusLabel } from '../../utils/paymentStatus.js';
 import BrandLogo from '../../components/common/BrandLogo.jsx';
 import { validateKenyanPhone } from '../../utils/customerValidation.js';
+import { useAuth } from '../../context/AuthContext.jsx';
+import AuthRequiredModal from '../../components/auth/AuthRequiredModal.jsx';
 
 const currency = new Intl.NumberFormat('en-KE', { style: 'currency', currency: 'KES', currencyDisplay: 'code', maximumFractionDigits: 0 });
 const methodLabel = (value) => ({ mpesa: 'M-PESA', flutterwave: 'Flutterwave', card: 'Card', paypal: 'PayPal' }[paymentProviderCode(value)] || value || 'Not supplied');
@@ -50,6 +52,7 @@ export default function PaymentPage() {
   const { orderNumber } = useParams();
   const navigate = useNavigate();
   const { customer, mpesaPhone, updateCheckout } = useCheckout();
+  const { isAuthenticated } = useAuth();
   const [order, setOrder] = useState(null);
   const [payment, setPayment] = useState(null);
   const [status, setStatus] = useState('unknown');
@@ -63,6 +66,7 @@ export default function PaymentPage() {
   const [instructions, setInstructions] = useState('');
   const [polling, setPolling] = useState(false);
   const [pollNotice, setPollNotice] = useState(false);
+  const [authGateOpen, setAuthGateOpen] = useState(false);
   const operationLock = useRef(false);
   const pollAttempts = useRef(0);
 
@@ -145,6 +149,7 @@ export default function PaymentPage() {
   const canRetry = ['failed', 'cancelled', 'timed_out'].includes(status);
 
   const startPayment = async ({ retry = false } = {}) => {
+    if (!isAuthenticated) { setAuthGateOpen(true); return; }
     if (operationLock.current || busy) return;
     if (!order) { setError('Order details are not available.'); return; }
     if (provider === 'mpesa') {
@@ -214,5 +219,6 @@ export default function PaymentPage() {
       <div className="payment-footer"><ShieldCheck size={16} aria-hidden="true" /><p>Payment status is checked with customer services. Provider credentials and card details are never handled on this page.</p></div>
     </section>
     <div className="payment-secondary-links"><Link to={`/order-confirmation/${encodeURIComponent(order.order_number)}`}>View order details</Link><Link to="/checkout/payment">Return to checkout</Link><Link to="/contact">Contact support</Link></div>
+    <AuthRequiredModal open={authGateOpen} destination={`/payment/${encodeURIComponent(order.order_number)}`} onClose={() => setAuthGateOpen(false)} />
   </Container></div>;
 }

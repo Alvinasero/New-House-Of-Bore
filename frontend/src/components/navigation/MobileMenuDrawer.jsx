@@ -39,7 +39,7 @@ export default function MobileMenuDrawer({ open, onClose, onSearchOpen, onCartOp
         </nav>
         <div className="mobile-drawer__actions">
           <button className="mobile-drawer__action" type="button" onClick={() => { onClose(); onSearchOpen(); }}><Search size={19} />Search</button>
-          <Link className="mobile-drawer__action" to={accountPath} onClick={onClose}><UserRound size={19} />{isAuthenticated ? 'Your account' : 'Sign in'}</Link>
+          <Link className="mobile-drawer__action mobile-account-link" to={accountPath} onClick={onClose}><UserRound size={19} />{isAuthenticated ? 'Your account' : 'Sign in'}</Link>
           <CartIndicator className="mobile-drawer__action" onNavigate={onClose} onOpen={() => { onClose(); onCartOpen(); }} label="Shopping bag" />
         </div>
         <p className="mobile-drawer__footnote">A considered wardrobe, made for everyday living.</p>
