@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import Button from '../../components/common/Button.jsx';
 import { FormLabel, Input } from '../../components/common/FormField.jsx';
@@ -9,11 +9,14 @@ import AuthPageShell from '../../components/auth/AuthPageShell.jsx';
 import PasswordField from '../../components/auth/PasswordField.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { validateEmail, validateKenyanPhone, validatePassword, validateRequired } from '../../utils/customerValidation.js';
+import { returnDestinationFrom } from '../../utils/returnDestination.js';
 
 const initialValues = { first_name: '', last_name: '', email: '', phone: '', password: '', confirm_password: '' };
 
 export default function RegisterPage() {
-  const { register } = useAuth();
+  const { register, login } = useAuth();
+  const location = useLocation();
+  const navigate = useNavigate();
   const [values, setValues] = useState(initialValues);
   const [errors, setErrors] = useState({});
   const [message, setMessage] = useState('');
@@ -47,10 +50,10 @@ export default function RegisterPage() {
     setIsSubmitting(true);
     setMessage('');
     try {
-      const result = await register({ first_name: values.first_name.trim(), last_name: values.last_name.trim(), email: values.email.trim(), phone: values.phone.trim(), password: values.password });
+      await register({ first_name: values.first_name.trim(), last_name: values.last_name.trim(), email: values.email.trim(), phone: values.phone.trim(), password: values.password });
+      await login({ email: values.email.trim(), password: values.password });
       setValues(initialValues);
-      setTone('success');
-      setMessage(result?.message || 'Your account request was accepted. Follow any next steps returned by customer services.');
+      navigate(returnDestinationFrom(location), { replace: true });
     } catch (error) {
       setTone('error');
       setMessage(error.message || 'We could not create your account. Please try again.');

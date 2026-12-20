@@ -101,28 +101,37 @@ export default function App() {
       </Route>
       <Route element={<StoreLayout />}>
         <Route path="/" element={<HomePage />} />
-        <Route path="/shop" element={<ShopPage />} />
-        <Route path="/search" element={<ShopPage />} />
-        <Route path="/men" element={<ShopPage categoryPreset="men" />} />
-        <Route path="/women" element={<ShopPage categoryPreset="women" />} />
-        <Route path="/accessories" element={<ShopPage categoryPreset="accessories" />} />
-        <Route path="/shoes" element={<ShopPage categoryPreset="shoes" />} />
-        <Route path="/cart" element={<CartPage />} />
-        <Route path="/checkout" element={<CheckoutLayout />}>
-          <Route index element={<Navigate to="/checkout/information" replace />} />
-          <Route path="information" element={<InformationStep />} />
-          <Route path="delivery" element={<DeliveryStep />} />
-          <Route path="payment" element={<PaymentStep />} />
-          <Route path="review" element={<ReviewStep />} />
-        </Route>
-        <Route path="/payment/return/:provider" element={<PaymentReturnPage />} />
-        <Route path="/payment/:orderNumber" element={<PaymentPage />} />
-        <Route path="/order-confirmation/:orderNumber" element={<OrderConfirmationPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
         <Route path="/customer/login" element={<Navigate to="/login" replace />} />
         <Route path="/customer/account" element={<Navigate to="/account" replace />} />
+        <Route element={<ProtectedRoute />}>
+          <Route path="/shop" element={<ShopPage />} />
+          <Route path="/search" element={<ShopPage />} />
+          <Route path="/men" element={<ShopPage categoryPreset="men" />} />
+          <Route path="/women" element={<ShopPage categoryPreset="women" />} />
+          <Route path="/accessories" element={<ShopPage categoryPreset="accessories" />} />
+          <Route path="/shoes" element={<ShopPage categoryPreset="shoes" />} />
+          <Route path="/cart" element={<CartPage />} />
+          <Route path="/checkout" element={<CheckoutLayout />}>
+            <Route index element={<Navigate to="/checkout/information" replace />} />
+            <Route path="information" element={<InformationStep />} />
+            <Route path="delivery" element={<DeliveryStep />} />
+            <Route path="payment" element={<PaymentStep />} />
+            <Route path="review" element={<ReviewStep />} />
+          </Route>
+          <Route path="/payment/return/:provider" element={<PaymentReturnPage />} />
+          <Route path="/payment/:orderNumber" element={<PaymentPage />} />
+          <Route path="/order-confirmation/:orderNumber" element={<OrderConfirmationPage />} />
+          <Route path="/categories/men" element={<ShopPage categoryPreset="men" />} />
+          <Route path="/categories/women" element={<ShopPage categoryPreset="women" />} />
+          <Route path="/categories/accessories" element={<ShopPage categoryPreset="accessories" />} />
+          <Route path="/categories/shoes" element={<ShopPage categoryPreset="shoes" />} />
+          {placeholderRoutes.map(([path, title]) => <Route key={path} path={path} element={<PlaceholderPage title={title} />} />)}
+          <Route path="/product/:slug" element={<ProductDetailsPage />} />
+          <Route path="/products/:slug" element={<ProductDetailsPage />} />
+        </Route>
         <Route element={<ProtectedRoute />}>
           <Route path="/account" element={<AccountLayout />}>
             <Route index element={<AccountOverview />} />
@@ -133,13 +142,6 @@ export default function App() {
             <Route path="addresses" element={<AddressesPage />} />
           </Route>
         </Route>
-        <Route path="/categories/men" element={<ShopPage categoryPreset="men" />} />
-        <Route path="/categories/women" element={<ShopPage categoryPreset="women" />} />
-        <Route path="/categories/accessories" element={<ShopPage categoryPreset="accessories" />} />
-        <Route path="/categories/shoes" element={<ShopPage categoryPreset="shoes" />} />
-        {placeholderRoutes.map(([path, title]) => <Route key={path} path={path} element={<PlaceholderPage title={title} />} />)}
-        <Route path="/product/:slug" element={<ProductDetailsPage />} />
-        <Route path="/products/:slug" element={<ProductDetailsPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
       <Route path="/design system" element={<Navigate to="/design-system" replace />} />

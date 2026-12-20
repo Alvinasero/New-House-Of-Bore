@@ -9,6 +9,7 @@ import AuthPageShell from '../../components/auth/AuthPageShell.jsx';
 import PasswordField from '../../components/auth/PasswordField.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { validateEmail } from '../../utils/customerValidation.js';
+import { returnDestinationFrom } from '../../utils/returnDestination.js';
 
 export default function LoginPage() {
   const { login } = useAuth();
@@ -37,7 +38,7 @@ export default function LoginPage() {
     try {
       await login({ email: values.email.trim(), password: values.password });
       setValues((current) => ({ ...current, password: '' }));
-      navigate(location.state?.from?.pathname || '/account', { replace: true });
+      navigate(returnDestinationFrom(location), { replace: true });
     } catch (error) {
       setMessage(error.message || 'We could not sign you in. Please try again.');
     } finally {
