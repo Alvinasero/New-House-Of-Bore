@@ -24,6 +24,8 @@ model Customer {
   carts              Cart[]
   orders             Order[]
   verificationTokens EmailVerificationToken[]
+  notificationPreference NotificationPreference?
+  notifications Notification[]
 
   @@map("customers")
 }
@@ -367,4 +369,38 @@ model PaymentEvent {
 
   @@index([checkoutRequestId], map: "payment_events_checkout_request_id_idx")
   @@map("payment_events")
+}
+
+model NotificationPreference {
+  customerId String @id @map("customer_id") @db.Uuid
+  emailEnabled Boolean @default(true) @map("email_enabled")
+  smsEnabled Boolean @default(false) @map("sms_enabled")
+  whatsappEnabled Boolean @default(false) @map("whatsapp_enabled")
+  smsConsentAt DateTime? @map("sms_consent_at") @db.Timestamptz(6)
+  whatsappConsentAt DateTime? @map("whatsapp_consent_at") @db.Timestamptz(6)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  customer Customer @relation(fields: [customerId], references: [customerId], onDelete: Restrict, onUpdate: Cascade)
+  @@map("notification_preferences")
+}
+
+model Notification {
+  notificationId String @id @default(uuid()) @map("notification_id") @db.Uuid
+  customerId String @map("customer_id") @db.Uuid
+  eventType String @map("event_type") @db.VarChar(60)
+  channel String @db.VarChar(20)
+  idempotencyKey String @unique @map("idempotency_key") @db.VarChar(200)
+  recipient String @db.VarChar(255)
+  status String @default("pending") @db.VarChar(20)
+  providerReference String? @map("provider_reference") @db.VarChar(200)
+  attemptCount Int @default(0) @map("attempt_count")
+  nextAttemptAt DateTime? @map("next_attempt_at") @db.Timestamptz(6)
+  failureReason String? @map("failure_reason") @db.Text
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  sentAt DateTime? @map("sent_at") @db.Timestamptz(6)
+  deliveredAt DateTime? @map("delivered_at") @db.Timestamptz(6)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  customer Customer @relation(fields: [customerId], references: [customerId], onDelete: Restrict, onUpdate: Cascade)
+  @@index([status, nextAttemptAt], map: "notifications_queue_idx")
+  @@index([customerId, createdAt], map: "notifications_customer_created_idx")
+  @@map("notifications")
 }

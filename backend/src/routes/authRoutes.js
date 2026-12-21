@@ -44,7 +44,7 @@ function validationError(error) {
   throw new AppError(400, 'VALIDATION_ERROR', 'Please check the submitted fields.', { fields: error.issues.map((issue) => ({ field: issue.path.join('.'), message: issue.message })) });
 }
 
-export function createAuthRoutes(prisma, env) {
+export function createAuthRoutes(prisma, env, notifications) {
   const router = Router();
   const google = env.GOOGLE_CLIENT_ID ? new OAuth2Client(env.GOOGLE_CLIENT_ID) : null;
 
@@ -63,6 +63,7 @@ export function createAuthRoutes(prisma, env) {
         });
       } catch (error) { if (error.code === 'P2002') throw new AppError(409, 'EMAIL_UNAVAILABLE', 'An account with this email address already exists.'); throw error; }
       const token = await createVerification(prisma, customer.customerId);
+      void notifications?.enqueue({ customerId: customer.customerId, event: 'welcome', key: `welcome:${customer.customerId}`, data: { subject: 'Welcome to HOUSE OF BORE', message: 'Welcome to HOUSE OF BORE. Your account is ready.' } });
       let sent = false; try { sent = await sendVerification(env, customer.email, token); } catch { /* mail delivery can be retried */ }
       await issueCookie(res, env, customer.customerId, 'customer');
       return res.status(201).json({ success: true, data: { customer: publicCustomer(customer), verification_email_sent: sent } });
@@ -103,6 +104,7 @@ export function createAuthRoutes(prisma, env) {
     try {
       if (req.customer.emailVerified) return res.json({ success: true, data: { verification_email_sent: false } });
       const token = await createVerification(prisma, req.customer.customerId); let sent = false;
+      void notifications?.enqueue({ customerId: req.customer.customerId, event: 'email_verification', key: `verify:${hashToken(token)}`, data: { subject: 'Verify your HOUSE OF BORE email', message: `Verify your email at ${env.FRONTEND_ORIGINS[0]}/verify-email?token=${encodeURIComponent(token)}` } });
       try { sent = await sendVerification(env, req.customer.email, token); } catch { /* do not leak provider errors */ }
       res.json({ success: true, data: { verification_email_sent: sent } });
     } catch (error) { next(error); }
@@ -169,6 +171,7 @@ export function createAuthRoutes(prisma, env) {
       const identity = await prisma.customerAuthentication.findUnique({ where: { customerId_provider: { customerId: req.customer.customerId, provider: 'email' } } });
       if (!identity?.passwordHash || !await bcrypt.compare(parsed.data.current_password, identity.passwordHash)) throw new AppError(400, 'CURRENT_PASSWORD_INVALID', 'Current password is incorrect.');
       await prisma.customerAuthentication.update({ where: { authId: identity.authId }, data: { passwordHash: await bcrypt.hash(parsed.data.new_password, 12) } });
+      void notifications?.enqueue({ customerId: req.customer.customerId, event: 'password_changed', key: `password-changed:${identity.authId}:${Date.now()}`, data: { subject: 'Your password was changed', message: 'Your account password was changed successfully.' } });
       res.json({ success: true, data: { password_changed: true } });
     } catch (error) { next(error); }
   });
