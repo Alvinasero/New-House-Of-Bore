@@ -15,6 +15,9 @@ const schema = z.object({
   EMAIL_FROM: z.string().optional().default(''),
   CUSTOMER_SESSION_MINUTES: z.coerce.number().int().min(5).max(1440).default(30),
   ADMIN_SESSION_MINUTES: z.coerce.number().int().min(5).max(60).default(15),
+  CLOUDINARY_CLOUD_NAME: z.string().optional().default(''),
+  CLOUDINARY_API_KEY: z.string().optional().default(''),
+  CLOUDINARY_API_SECRET: z.string().optional().default(''),
 });
 
 export function readEnv(source = process.env) {
