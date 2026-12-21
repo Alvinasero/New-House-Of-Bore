@@ -5,6 +5,7 @@ import { createCatalogueRoutes } from './catalogueRoutes.js';
 import { createCartRoutes } from './cartRoutes.js';
 import { createCheckoutRoutes } from './checkoutRoutes.js';
 import { createPaymentRoutes } from './paymentRoutes.js';
+import { createOrderManagementRoutes } from './orderManagementRoutes.js';
 
 export function createApiRoutes(prisma, env) {
   const router = Router();
@@ -14,5 +15,6 @@ export function createApiRoutes(prisma, env) {
   router.use(createCartRoutes(prisma, env));
   router.use(createCheckoutRoutes(prisma));
   router.use(createPaymentRoutes(prisma, env));
+  router.use(createOrderManagementRoutes(prisma));
   return router;
 }

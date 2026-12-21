@@ -3,6 +3,7 @@ import { useParams } from 'react-router-dom';
 import { AlertTriangle, Download, Edit3, Eye, Package, Plus, RefreshCw, Search, X } from 'lucide-react';
 import { adminService } from '../../services/adminService.js';
 import Spinner from '../../components/common/Spinner.jsx';
+import AdminFulfilmentPage from './AdminFulfilmentPage.jsx';
 
 const titles = { products: 'Products', categories: 'Categories', inventory: 'Inventory', orders: 'Orders', payments: 'Payments', deliveries: 'Deliveries', customers: 'Customers', promotions: 'Promotions', settings: 'Store settings', reports: 'Reports & analytics', notifications: 'Notifications', activity: 'Activity log' };
 const singular = { products: 'product', categories: 'category', inventory: 'inventory item', orders: 'order', payments: 'payment', deliveries: 'delivery', customers: 'customer', promotions: 'promotion', settings: 'setting', reports: 'report', notifications: 'notification', activity: 'activity entry' };
@@ -25,6 +26,7 @@ function DynamicForm({ fields, initial = {}, onSubmit, onCancel, busy, submitLab
 
 export default function AdminModulePage() {
   const { module = 'reports' } = useParams(); const title = titles[module] ?? niceLabel(module);
+  if (module === 'orders' || module === 'deliveries') return <AdminFulfilmentPage module={module} />;
   const [result, setResult] = useState(null); const [items, setItems] = useState([]); const [busy, setBusy] = useState(true); const [saving, setSaving] = useState(false); const [error, setError] = useState(''); const [notice, setNotice] = useState(''); const [query, setQuery] = useState(''); const [search, setSearch] = useState(''); const [page, setPage] = useState(1); const [dialog, setDialog] = useState(null); const [detail, setDetail] = useState(null); const [dateFrom, setDateFrom] = useState(''); const [dateTo, setDateTo] = useState('');
   const load = useCallback(async () => { setBusy(true); setError(''); try { const data = await adminService.list(module, { page, limit: 20, search, ...(dateFrom ? { from: dateFrom } : {}), ...(dateTo ? { to: dateTo } : {}) }); setResult(data); const rows = Array.isArray(data) ? data : data?.items ?? data?.[module] ?? data?.records ?? []; setItems(Array.isArray(rows) ? rows : []); } catch (e) { setError(e.message); } finally { setBusy(false); } }, [module, page, search, dateFrom, dateTo]);
   useEffect(() => { load(); }, [load]);

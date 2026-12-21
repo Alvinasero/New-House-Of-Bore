@@ -285,6 +285,7 @@ model Delivery {
   trackingNumber  String?      @map("tracking_number") @db.VarChar(100)
   dispatchedAt    DateTime?    @map("dispatched_at") @db.Timestamptz(6)
   deliveredAt     DateTime?    @map("delivered_at") @db.Timestamptz(6)
+  failureReason   String?      @map("failure_reason") @db.Text
   createdAt       DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt       DateTime     @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
   order           Order        @relation(fields: [orderId], references: [orderId], onDelete: Restrict, onUpdate: Cascade)

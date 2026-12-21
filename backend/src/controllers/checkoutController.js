@@ -116,8 +116,8 @@ export function createCheckoutController(prisma) {
     checkout: async (req, res) => { const order = await createOrder(req.customer.customerId, req.body); res.status(201).json({ success: true, data: { order: orderDto(order) } }); },
     listOrders: async (req, res) => {
       const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1); const limit = Math.min(50, Math.max(1, Number.parseInt(req.query.limit, 10) || 10));
-      const where = { customerId: req.customer.customerId, ...(req.query.status ? { orderStatus: String(req.query.status) } : {}) };
-      const [rows, total] = await Promise.all([prisma.order.findMany({ where, orderBy: { createdAt: 'desc' }, skip: (page - 1) * limit, take: limit, include: orderInclude() }), prisma.order.count({ where })]);
+      const where = { customerId: req.customer.customerId, ...(req.query.status ? { orderStatus: String(req.query.status) } : {}), ...(typeof req.query.search === 'string' && req.query.search.trim() ? { orderNumber: { contains: req.query.search.trim(), mode: 'insensitive' } } : {}) };
+      const [rows, total] = await Promise.all([prisma.order.findMany({ where, orderBy: { createdAt: req.query.sort === 'oldest' ? 'asc' : 'desc' }, skip: (page - 1) * limit, take: limit, include: orderInclude() }), prisma.order.count({ where })]);
       res.json({ success: true, data: { orders: rows.map(orderDto), pagination: { page, limit, total, total_pages: Math.ceil(total / limit) } } });
     },
     getOrder: async (req, res) => {

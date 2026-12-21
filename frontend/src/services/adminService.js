@@ -27,6 +27,8 @@ export const adminService = {
   get(resource, id) { return request('get', `/admin/${encodeURIComponent(resource)}/${encodeURIComponent(id)}`); },
   create(resource, payload) { return request('post', `/admin/${encodeURIComponent(resource)}`, payload); },
   update(resource, id, payload) { return request('patch', `/admin/${encodeURIComponent(resource)}/${encodeURIComponent(id)}`, payload); },
+  updateOrderStatus(orderId, payload) { return request('patch', `/admin/orders/${encodeURIComponent(orderId)}/status`, payload); },
+  orderHistory(orderId) { return request('get', `/admin/orders/${encodeURIComponent(orderId)}/history`); },
   perform(resource, id, action, payload = {}) { return request('post', `/admin/${encodeURIComponent(resource)}/${encodeURIComponent(id)}/${encodeURIComponent(action)}`, payload); },
   async exportResource(resource, params) {
     if (!isAdminApiConfigured) throw new AuthServiceError('Administration services are not configured. No report was exported.', 'ADMIN_API_UNAVAILABLE');
