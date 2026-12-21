@@ -32,8 +32,15 @@ export function normalizeProduct(product) {
 export async function getProducts({ signal } = {}) {
   if (!isCatalogApiConfigured) return import.meta.env.DEV ? demoProducts.filter((product) => product.is_active).map((product) => ({ ...product, is_demo: true })) : [];
   try {
-    const response = await api.get('/products', { params: { is_active: true }, signal, headers: { 'Cache-Control': 'no-cache' } });
-    return unwrapList(response.data, 'products').filter(isPublished).map((product) => normalizeProduct({ ...product, is_demo: false }));
+    const response = await api.get('/products', { params: { is_active: true, page: 1, limit: 100 }, signal, headers: { 'Cache-Control': 'no-cache' } });
+    const firstPage = unwrapList(response.data, 'products');
+    const pageCount = Math.max(1, Number(response.data?.data?.pagination?.total_pages) || 1);
+    const products = [...firstPage];
+    for (let page = 2; page <= pageCount; page += 1) {
+      const next = await api.get('/products', { params: { is_active: true, page, limit: 100 }, signal, headers: { 'Cache-Control': 'no-cache' } });
+      products.push(...unwrapList(next.data, 'products'));
+    }
+    return products.filter(isPublished).map((product) => normalizeProduct({ ...product, is_demo: false }));
   } catch (error) {
     if (error.code === 'ERR_CANCELED') throw error;
     throw new Error(safeApiErrorMessage(error, 'We could not load the current catalogue. Please try again.'));
