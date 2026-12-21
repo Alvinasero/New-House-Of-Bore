@@ -22,7 +22,10 @@ function normalizeError(error) {
   if (error instanceof AuthServiceError) return error;
   const status = Number(error?.response?.status) || 0;
   const body = error?.response?.data;
-  const fieldErrors = body?.errors && typeof body.errors === 'object' ? body.errors : {};
+  const fieldList = body?.error?.details?.fields;
+  const fieldErrors = Array.isArray(fieldList)
+    ? Object.fromEntries(fieldList.map((item) => [item.field, item.message]))
+    : body?.errors && typeof body.errors === 'object' ? body.errors : {};
   if (status === 401 || status === 403) return new AuthServiceError('The details could not be verified. Please check them and try again.', 'UNAUTHORIZED', status, fieldErrors);
   if (status === 409) return new AuthServiceError(safeApiErrorMessage(error, 'An account already exists with those details.'), 'CONFLICT', status, fieldErrors);
   if (!status) return new AuthServiceError('We could not reach customer account services. Please try again later.', 'NETWORK_ERROR');
@@ -54,8 +57,8 @@ export const authService = {
     const data = await request('post', '/auth/login', { email, password });
     return data?.customer ?? data?.data?.customer ?? data?.data ?? null;
   },
-  async register({ first_name, last_name, email, phone, password }) {
-    return request('post', '/auth/register', { first_name, last_name, email, phone, password });
+  async register({ first_name, last_name, email, phone, password, confirm_password }) {
+    return request('post', '/auth/register', { first_name, last_name, email, phone, password, confirm_password });
   },
   async logout() {
     return request('post', '/auth/logout');

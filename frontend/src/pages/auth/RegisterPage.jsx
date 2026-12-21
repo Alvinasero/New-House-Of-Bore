@@ -50,7 +50,7 @@ export default function RegisterPage() {
     setIsSubmitting(true);
     setMessage('');
     try {
-      await register({ first_name: values.first_name.trim(), last_name: values.last_name.trim(), email: values.email.trim(), phone: values.phone.trim(), password: values.password });
+      await register({ first_name: values.first_name.trim(), last_name: values.last_name.trim(), email: values.email.trim(), phone: values.phone.trim(), password: values.password, confirm_password: values.confirm_password });
       await login({ email: values.email.trim(), password: values.password });
       setValues(initialValues);
       navigate(returnDestinationFrom(location), { replace: true });

@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import cors from 'cors';
 import helmet from 'helmet';
 import pinoHttp from 'pino-http';
+import cookieParser from 'cookie-parser';
 import { rateLimit } from 'express-rate-limit';
 import { createApiRoutes } from './routes/index.js';
 import { notFound } from './middleware/notFound.js';
@@ -11,6 +12,8 @@ import { AppError } from './utils/AppError.js';
 
 export function createApp({ env, prisma, logger = true }) {
   const app = express();
+  app.locals.env = env;
+  app.locals.prisma = prisma;
   app.disable('x-powered-by');
   app.set('trust proxy', env.NODE_ENV === 'production' ? 1 : false);
   if (logger) app.use(pinoHttp({ redact: ['req.headers.authorization', 'req.headers.cookie', 'res.headers["set-cookie"]'] }));
@@ -28,6 +31,7 @@ export function createApp({ env, prisma, logger = true }) {
     },
   }));
   app.use(express.json({ limit: '1mb', strict: true }));
+  app.use(cookieParser());
   app.use(express.urlencoded({ extended: false, limit: '1mb' }));
   app.use('/api/v1', rateLimit({
     windowMs: 15 * 60 * 1000,
@@ -38,7 +42,7 @@ export function createApp({ env, prisma, logger = true }) {
       res.status(429).json({ success: false, error: { code: 'RATE_LIMITED', message: 'Too many requests. Please try again later.' }, requestId: req.id });
     },
   }));
-  app.use('/api/v1', createApiRoutes(prisma));
+  app.use('/api/v1', createApiRoutes(prisma, env));
   app.use('/api/v1', notFound);
   app.use(errorHandler);
   return app;

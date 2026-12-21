@@ -7,6 +7,14 @@ const schema = z.object({
   DATABASE_URL: z.string().url().refine((value) => value.startsWith('postgresql://') || value.startsWith('postgres://'), 'DATABASE_URL must be a PostgreSQL connection URL.'),
   FRONTEND_URL: z.string().min(1).default('http://localhost:5173'),
   SESSION_SECRET: z.string().min(32, 'SESSION_SECRET must contain at least 32 characters.'),
+  GOOGLE_CLIENT_ID: z.string().optional().default(''),
+  EMAIL_HOST: z.string().optional().default(''),
+  EMAIL_PORT: z.coerce.number().int().min(1).max(65535).optional().default(587),
+  EMAIL_USER: z.string().optional().default(''),
+  EMAIL_PASSWORD: z.string().optional().default(''),
+  EMAIL_FROM: z.string().optional().default(''),
+  CUSTOMER_SESSION_MINUTES: z.coerce.number().int().min(5).max(1440).default(30),
+  ADMIN_SESSION_MINUTES: z.coerce.number().int().min(5).max(60).default(15),
 });
 
 export function readEnv(source = process.env) {
