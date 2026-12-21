@@ -160,7 +160,7 @@ export default function ProductDetailsPage() {
     }
   };
 
-  const handleAddToBag = () => {
+  const handleAddToBag = async () => {
     if (addLock.current) return;
     setNotice(null);
     const currentColour = selectionRef.current.colour;
@@ -177,7 +177,7 @@ export default function ProductDetailsPage() {
     setIsAdding(true);
     setFormError('');
     try {
-      const cartResult = addItem({
+      const cartResult = await addItem({
         product_id: product.product_id,
         variant_id: currentVariant.variant_id,
         available_quantity: getAvailableQuantity(currentVariant),
@@ -193,12 +193,12 @@ export default function ProductDetailsPage() {
         is_demo: product.is_demo === true,
       });
       if (!cartResult.ok) {
-        setFormError(`Only ${cartResult.available} of this option remain in the sample inventory.`);
+        setFormError(`Only ${cartResult.available} of this option are currently available.`);
         return;
       }
       setNotice({ tone: 'success', title: 'Added to your bag', message: `${product.name} - ${currentVariant.color}, ${currentVariant.size}` });
-    } catch {
-      setNotice({ tone: 'info', title: 'Could not add this piece', message: 'Please try again.' });
+    } catch (error) {
+      setFormError(error.message || 'We could not add this piece. Please try again.');
     } finally {
       window.setTimeout(() => { addLock.current = false; setIsAdding(false); }, 220);
     }

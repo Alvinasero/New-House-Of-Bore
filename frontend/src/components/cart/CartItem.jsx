@@ -25,6 +25,6 @@ export default function CartItem({ item, onQuantityChange, onRemove, compact = f
       {!item.is_demo && item.available_quantity != null && Number(item.quantity) > Number(item.available_quantity) && <p className="cart-item__stock-note">Quantity exceeds the last availability returned. Current stock will be checked at checkout.</p>}
       {item.is_demo && <span className="cart-item__demo">Demonstration inventory</span>}
     </div>
-    <p className="cart-item__subtotal" aria-label={`Subtotal ${currency.format(item.unit_price * item.quantity)}`}>{currency.format(item.unit_price * item.quantity)}</p>
+    <p className="cart-item__subtotal" aria-label={`Subtotal ${currency.format(item.line_total != null ? Number(item.line_total) : Number(item.unit_price) * Number(item.quantity))}`}>{currency.format(item.line_total != null ? Number(item.line_total) : Number(item.unit_price) * Number(item.quantity))}</p>
   </article>;
 }

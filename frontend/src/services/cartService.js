@@ -1,6 +1,22 @@
 import demoProducts from '../data/products.js';
+import api from './api.js';
 
 export const CART_STORAGE_KEY = 'house-of-bore-cart-v1';
+export const isCartApiConfigured = Boolean(import.meta.env.VITE_API_BASE_URL?.trim());
+
+function cartData(response) { const cart = response?.data?.data?.cart ?? response?.data?.cart; if (!cart || !Array.isArray(cart.items)) throw new Error('Cart services returned an invalid response.'); return cart; }
+function cartError(error) { const message = error?.response?.data?.error?.message; const conflicts = error?.response?.data?.error?.details?.conflicts ?? []; const detail = conflicts.length ? ` ${conflicts.map((item) => `${item.sku || 'A product option'}: requested ${item.requested_quantity}, available ${item.available_quantity}.`).join(' ')}` : ''; const result = new Error(`${typeof message === 'string' ? message : 'We could not update your bag. Please try again.'}${detail}`); result.code = error?.response?.data?.error?.code; result.conflicts = conflicts; result.available = error?.response?.data?.error?.details?.available_quantity; throw result; }
+async function cartRequest(method, path, body) { try { return cartData(await api.request({ method, url: path, ...(body === undefined ? {} : { data: body }) })); } catch (error) { return cartError(error); } }
+
+export const cartApi = {
+  guest: () => cartRequest('post', '/cart/guest'),
+  customer: () => cartRequest('get', '/cart'),
+  merge: () => cartRequest('post', '/cart/merge'),
+  add: (guest, variantId, quantity) => cartRequest('post', guest ? '/cart/guest/items' : '/cart/items', { variant_id: variantId, quantity }),
+  quantity: (guest, itemId, quantity) => cartRequest('patch', `${guest ? '/cart/guest' : '/cart'}/items/${encodeURIComponent(itemId)}`, { quantity }),
+  remove: (guest, itemId) => cartRequest('delete', `${guest ? '/cart/guest' : '/cart'}/items/${encodeURIComponent(itemId)}`),
+  clear: (guest) => cartRequest('delete', guest ? '/cart/guest/items' : '/cart/items'),
+};
 
 export function getAvailableQuantity(variantId, knownQuantity) {
   if (knownQuantity !== null && knownQuantity !== undefined && Number.isFinite(Number(knownQuantity))) return Math.max(0, Number(knownQuantity));
