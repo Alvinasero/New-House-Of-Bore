@@ -72,6 +72,16 @@ Order queries always include the authenticated customer's ID. An order belonging
 
 Checkout submission is limited to 8 attempts per 15 minutes per client IP. This phase does not initiate/verify M-PESA, card, or PayPal payments; does not deduct stock; and does not implement order cancellation, fulfilment, or delivery tracking updates. Stock must be checked and changed transactionally in the future verified-payment flow.
 
-The storefront checkout requires `VITE_API_BASE_URL` and a working customer session. Payment methods remain labelled previews until `VITE_PAYMENT_API_ENABLED=true` and the separate payment API is implemented. No schema or migration change was needed for this API; existing order, order-item, delivery, payment, customer-address, cart, and delivery-zone structures are used.
+The storefront checkout requires `VITE_API_BASE_URL` and a working customer session. Set `VITE_PAYMENT_API_ENABLED=true` only after configuring this backend's Daraja credentials. No schema or migration change was needed for checkout or Daraja; existing order, order-item, delivery, payment, payment-event, inventory, customer-address, cart, and delivery-zone structures are used.
 
 Run checkout pricing tests with `node --test tests/checkout-pricing.test.js`; full HTTP/database verification requires installed backend dependencies, generated Prisma client, and configured PostgreSQL.
+
+## M-PESA endpoints
+
+`POST /payments/mpesa/stk-push` accepts `{ "orderId": "<owned-order-uuid>", "phoneNumber": "0712345678" }`; it does not accept a client amount. It creates a Daraja payment attempt and returns its safe status and references. If the provider request is ambiguous, the attempt becomes `reconciliation_required` and cannot be retried automatically.
+
+`GET /payments/order/:orderId` returns the owned order and latest Daraja attempt; the route accepts an owned order UUID or order number. `GET /payments/:paymentId` returns a safe payment and order view. `POST /payments/mpesa/callback` is public for Safaricom delivery. It stores sanitized callback details, deduplicates by checkout request ID, checks the Daraja STK query result, and matches the callback amount, phone and merchant request reference. There is no assumed callback signature.
+
+On verified success, the handler locks the payment, order, and inventory rows. It checks all quantities before changing any stock, then deducts inventory and creates `stock_sold` movements in the same transaction as payment success and order confirmation. A repeated callback cannot deduct twice. If stock is insufficient or callback/query results conflict, payment/order enter `reconciliation_required`; no partial stock changes are committed. No automatic refund is attempted.
+
+Configure `DARAJA_ENVIRONMENT=sandbox`, `DARAJA_CONSUMER_KEY`, `DARAJA_CONSUMER_SECRET`, `DARAJA_SHORTCODE`, `DARAJA_PASSKEY`, and a reachable `DARAJA_CALLBACK_URL` in backend `.env`. Optional `DARAJA_TRANSACTION_TYPE`, `DARAJA_ACCOUNT_REFERENCE`, and `DARAJA_TRANSACTION_DESCRIPTION` have defaults. Production requires live Safaricom credentials and HTTPS callback configuration. Mocked Daraja service checks run with `node --test tests/daraja-client.test.js`; PostgreSQL transaction checks require a generated Prisma client and local database.

@@ -16,7 +16,7 @@ import AuthRequiredModal from '../../components/auth/AuthRequiredModal.jsx';
 
 const currency = new Intl.NumberFormat('en-KE', { style: 'currency', currency: 'KES', currencyDisplay: 'code', maximumFractionDigits: 0 });
 const methodLabel = (value) => ({ mpesa: 'M-PESA', flutterwave: 'Flutterwave', card: 'Card', paypal: 'PayPal' }[paymentProviderCode(value)] || value || 'Not supplied');
-const statusIcon = (status) => status === 'successful' ? CheckCircle2 : ['failed', 'cancelled', 'timed_out', 'unknown'].includes(status) ? CircleAlert : Clock3;
+const statusIcon = (status) => status === 'successful' ? CheckCircle2 : ['failed', 'cancelled', 'timed_out', 'unknown', 'reconciliation_required'].includes(status) ? CircleAlert : Clock3;
 const providerHostAllowed = (hostname, provider) => {
   const host = hostname.toLowerCase();
   const suffixes = provider === 'paypal' ? ['paypal.com'] : ['flutterwave.com', 'flutterwavego.com', 'ravepay.co'];
@@ -95,12 +95,14 @@ export default function PaymentPage() {
     return () => { active = false; };
   }, [loadOrder]);
 
+  const paymentId = payment?.payment_id ?? payment?.id ?? '';
   const checkStatus = useCallback(async ({ manual = false } = {}) => {
     if (checking) return;
     setChecking(true);
     if (manual) { setError(''); setPollNotice(false); pollAttempts.current = 0; }
     try {
-      const result = await paymentService.getPaymentStatus(orderNumber);
+      if (!paymentId) return;
+      const result = await paymentService.getPaymentStatus(paymentId);
       const parts = resultParts(result);
       if (parts.order) setOrder(parts.order);
       if (parts.payment) setPayment(parts.payment);
@@ -116,15 +118,13 @@ export default function PaymentPage() {
         }
         setPolling(false);
         navigate(`/order-confirmation/${encodeURIComponent(orderNumber)}`, { replace: true });
-      } else if (['failed', 'cancelled', 'refunded', 'partially_refunded', 'timed_out'].includes(parts.status)) {
+      } else if (['failed', 'cancelled', 'refunded', 'partially_refunded', 'timed_out', 'reconciliation_required'].includes(parts.status)) {
         setPolling(false);
       }
     } catch (requestError) {
       if (manual) setError(requestError.message || 'We could not check payment status.');
     } finally { setChecking(false); }
-  }, [checking, orderNumber, order, payment, navigate]);
-
-  const paymentId = payment?.payment_id ?? payment?.id ?? '';
+  }, [checking, orderNumber, order, payment, paymentId, navigate]);
   useEffect(() => {
     if (!polling || !paymentId || !['pending', 'processing'].includes(status)) return undefined;
     const timer = window.setInterval(() => {
@@ -145,7 +145,7 @@ export default function PaymentPage() {
   const StatusIcon = statusIcon(status);
   const amount = Number(order?.total_amount ?? payment?.amount);
   const amountText = Number.isFinite(amount) ? currency.format(amount) : 'Amount unavailable';
-  const isTerminal = ['successful', 'failed', 'cancelled', 'refunded', 'partially_refunded', 'timed_out'].includes(status);
+  const isTerminal = ['successful', 'failed', 'cancelled', 'refunded', 'partially_refunded', 'timed_out', 'reconciliation_required'].includes(status);
   const canRetry = ['failed', 'cancelled', 'timed_out'].includes(status);
 
   const startPayment = async ({ retry = false } = {}) => {
@@ -160,7 +160,7 @@ export default function PaymentPage() {
     operationLock.current = true;
     setBusy(true); setError(''); setMessage(''); setInstructions(''); setPollNotice(false); pollAttempts.current = 0;
     try {
-      const request = { provider, phone: provider === 'mpesa' ? paymentPhone.trim() : undefined, paymentId };
+      const request = { provider, phone: provider === 'mpesa' ? paymentPhone.trim() : undefined, paymentId, orderId: order.order_id };
       const result = retry ? await paymentService.retryPayment(orderNumber, request) : await paymentService.initiatePayment(orderNumber, request);
       if (result.payment) setPayment(result.payment);
       if (result.order) setOrder(result.order);
@@ -170,8 +170,6 @@ export default function PaymentPage() {
         updateCheckout({ mpesaPhone: paymentPhone.trim() });
         setMessage('Payment request sent. Check your phone and enter your M-PESA PIN to approve it.');
         setPolling(true);
-        await checkStatus({ manual: true });
-        setPolling(true);
       } else {
         const redirect = checkedProviderUrl(result.redirectUrl ?? result.payment?.checkout_url ?? result.payment?.approval_url, provider);
         if (!redirect) throw new Error('Payment services did not return a valid secure provider checkout link. No redirect was opened.');
@@ -180,6 +178,12 @@ export default function PaymentPage() {
     } catch (requestError) {
       setError(requestError.message || 'Payment could not be started. You can try again.');
       setPolling(false);
+      try {
+        const latest = await paymentService.getOrderPayment(orderNumber);
+        setOrder(latest.order);
+        setPayment(latest.payment);
+        setStatus(normalizePaymentStatus(latest.payment?.payment_status ?? latest.order.payment_status));
+      } catch { /* Keep the original initiation error visible. */ }
     } finally {
       operationLock.current = false;
       setBusy(false);
@@ -205,6 +209,7 @@ export default function PaymentPage() {
       {waitingForMpesa && <div className="payment-waiting"><span><Smartphone size={22} /></span><div><h2>Check your phone</h2><p>We sent a payment prompt to {payment?.phone ?? paymentPhone}. Enter your M-PESA PIN on your phone. Keep this page open while the provider confirms your payment.</p></div></div>}
       {instructions && <CheckoutNotice>{instructions}</CheckoutNotice>}
       {status === 'unknown' && <CheckoutNotice>Payment status was not supplied in a recognized format. Contact support before attempting another payment.</CheckoutNotice>}
+      {status === 'reconciliation_required' && <CheckoutNotice tone="error">The provider response needs a payment review. Do not start another payment prompt; contact support if you already approved this payment.</CheckoutNotice>}
       {status === 'successful' && amountAndCurrencyMatch(order, payment) && <CheckoutNotice tone="success">The payment status and matching amount and currency were returned by the backend payment service.</CheckoutNotice>}
       {provider === 'mpesa' && !isPaymentSuccessful(status) && !waitingForMpesa && !isTerminal && <div className="payment-phone-field"><CheckoutField id="payment-mpesa-phone" label="M-PESA phone number" type="tel" inputMode="tel" autoComplete="tel" placeholder="0712 345 678" value={paymentPhone} onChange={(event) => { setPaymentPhone(event.target.value); setPhoneError(''); }} error={phoneError} required /></div>}
       {provider === 'mpesa' && waitingForMpesa && <p className="payment-waiting__phone">Prompt sent to {payment?.phone ?? paymentPhone}</p>}
@@ -212,7 +217,7 @@ export default function PaymentPage() {
       <div className="payment-meta"><div><span>Order reference</span><strong>{order.order_number}</strong></div><div><span>Payment method</span><strong>{methodLabel(provider)}</strong></div>{payment?.transaction_code && <div><span>Transaction reference</span><strong>{payment.transaction_code}</strong></div>}</div>
       {!isPaymentSuccessful(status) && <div className="payment-actions">
         {(['pending', 'processing'].includes(status) || (status === 'unknown' && paymentId)) && <Button variant="outline" onClick={manuallyCheckStatus} disabled={checking || busy}>{checking ? <><Spinner size="sm" label="Checking status" /> Checking…</> : <><RefreshCw size={15} /> Check payment status</>}</Button>}
-        {!isTerminal && status !== 'pending' && status !== 'processing' && (status !== 'unknown' || !paymentId) && <Button onClick={() => startPayment()} disabled={busy || !provider}>{busy ? <><Spinner size="sm" label="Starting secure payment" /> Starting…</> : <>{provider === 'mpesa' ? 'Send M-PESA prompt' : `Continue to ${methodLabel(provider)}`} <ExternalLink size={15} /></>}</Button>}
+        {!isTerminal && (!['pending', 'processing'].includes(status) || !payment) && (status !== 'unknown' || !paymentId) && <Button onClick={() => startPayment()} disabled={busy || !provider}>{busy ? <><Spinner size="sm" label="Starting secure payment" /> Starting…</> : <>{provider === 'mpesa' ? 'Send M-PESA prompt' : `Continue to ${methodLabel(provider)}`} <ExternalLink size={15} /></>}</Button>}
         {canRetry && <Button onClick={() => startPayment({ retry: true })} disabled={busy || !provider}>{busy ? <><Spinner size="sm" label="Retrying payment" /> Retrying…</> : <>Retry payment <ArrowRight size={15} /></>}</Button>}
       </div>}
       {isPaymentSuccessful(status) && <div className="payment-actions"><Link className="button button--primary" to={`/order-confirmation/${encodeURIComponent(order.order_number)}`}>View order confirmation <ArrowRight size={15} /></Link></div>}

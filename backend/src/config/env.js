@@ -18,6 +18,15 @@ const schema = z.object({
   CLOUDINARY_CLOUD_NAME: z.string().optional().default(''),
   CLOUDINARY_API_KEY: z.string().optional().default(''),
   CLOUDINARY_API_SECRET: z.string().optional().default(''),
+  DARAJA_ENVIRONMENT: z.enum(['sandbox', 'production']).default('sandbox'),
+  DARAJA_CONSUMER_KEY: z.string().optional().default(''),
+  DARAJA_CONSUMER_SECRET: z.string().optional().default(''),
+  DARAJA_SHORTCODE: z.string().optional().default(''),
+  DARAJA_PASSKEY: z.string().optional().default(''),
+  DARAJA_CALLBACK_URL: z.string().optional().default(''),
+  DARAJA_TRANSACTION_TYPE: z.string().optional().default('CustomerPayBillOnline'),
+  DARAJA_ACCOUNT_REFERENCE: z.string().optional().default('HOUSEOFBore'),
+  DARAJA_TRANSACTION_DESCRIPTION: z.string().optional().default('HOB order'),
 });
 
 export function readEnv(source = process.env) {
@@ -29,5 +38,6 @@ export function readEnv(source = process.env) {
   return {
     ...result.data,
     FRONTEND_ORIGINS: result.data.FRONTEND_URL.split(',').map((origin) => origin.trim()).filter(Boolean),
+    ...(result.data.DARAJA_CALLBACK_URL ? { DARAJA_CALLBACK_URL: result.data.DARAJA_CALLBACK_URL.trim() } : {}),
   };
 }

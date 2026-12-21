@@ -52,6 +52,12 @@ npm run dev
 | `DATABASE_URL` | PostgreSQL URL required by Prisma |
 | `FRONTEND_URL` | Comma-separated allowed browser origins; defaults to Vite localhost |
 | `SESSION_SECRET` | Secret for customer/admin sessions; minimum 32 characters |
+| `DARAJA_ENVIRONMENT` | `sandbox` by default or `production` |
+| `DARAJA_CONSUMER_KEY`, `DARAJA_CONSUMER_SECRET` | Server-only Safaricom OAuth credentials |
+| `DARAJA_SHORTCODE`, `DARAJA_PASSKEY` | Server-only STK Push business credentials |
+| `DARAJA_CALLBACK_URL` | Public callback URL; production must use HTTPS |
+| `DARAJA_TRANSACTION_TYPE` | STK Push transaction type; defaults to `CustomerPayBillOnline` |
+| `DARAJA_ACCOUNT_REFERENCE`, `DARAJA_TRANSACTION_DESCRIPTION` | STK Push reference and description |
 
 ## Foundation behavior
 
@@ -63,7 +69,8 @@ npm run dev
 - `/api/v1/health` is liveness; `/api/v1/ready` checks the database.
 - Customer/admin authentication uses separate short-lived HttpOnly cookies; see [`AUTHENTICATION.md`](./AUTHENTICATION.md).
 - Catalogue and cart endpoints use the existing data dictionary models; see [`CATALOGUE_API.md`](./CATALOGUE_API.md) and [`CART_API.md`](./CART_API.md).
-- Checkout requires customer authentication. It calculates price and delivery fees from PostgreSQL, creates an unpaid order with address/item snapshots, a delivery record, and a pending payment intent, then converts the active cart. Checkout does not call a payment provider or deduct stock. See [`CHECKOUT_API.md`](./CHECKOUT_API.md).
+- Checkout requires customer authentication. It calculates price and delivery fees from PostgreSQL, creates order/address/item snapshots and a delivery record, then converts the active cart. M-PESA payment is initiated separately. See [`CHECKOUT_API.md`](./CHECKOUT_API.md).
+- Daraja STK Push, callback reconciliation, and customer payment status APIs are implemented. Only verified payment success deducts stock and writes inventory movements. Missing credentials leave M-PESA unavailable.
 
 ## Structure
 
@@ -85,7 +92,7 @@ backend/
 
 ## API modules planned from the frontend audit
 
-Authentication, customers/addresses, products/categories, cart, checkout, orders, and delivery-zone reads are implemented. Payment initiation/verification, inventory deduction, delivery tracking updates, and admin order fulfilment remain separate work. The frontend contract audit remains in [`FRONTEND_REQUIREMENTS.md`](./FRONTEND_REQUIREMENTS.md).
+Authentication, customers/addresses, products/categories, cart, checkout, orders, delivery zones, and M-PESA Daraja payment initiation/status are implemented. Delivery tracking updates and admin order fulfilment remain separate work. The frontend contract audit remains in [`FRONTEND_REQUIREMENTS.md`](./FRONTEND_REQUIREMENTS.md).
 
 ## Database design
 
@@ -98,3 +105,11 @@ Run `npm test` after installing backend dependencies. Focused cart and checkout 
 ## PostgreSQL status in this workspace
 
 At initial setup, no `psql` executable or PostgreSQL Windows service was found. Dependency installation also could not complete because the npm registry was unreachable and Prisma packages were not in the local npm cache. The migration has not been run, and Prisma schema validation/client generation remain unverified. Install/start PostgreSQL, allow npm registry access, create a local database and user, set `DATABASE_URL`, then run the validation, generation, and migration commands above. Never copy production credentials into `.env.example`.
+
+## Daraja configuration and workflow
+
+Copy the placeholders in `.env.example` into the backend `.env`. Use `DARAJA_ENVIRONMENT=sandbox` and valid sandbox credentials; Safaricom must be able to reach `DARAJA_CALLBACK_URL`. Credentials stay server-side. Production requires approved live credentials and an HTTPS callback. No credentials are included here, and live payment readiness is not claimed.
+
+`POST /api/v1/payments/mpesa/stk-push` requires an authenticated customer and accepts only `orderId` and `phoneNumber`. The amount comes from the owned order. OAuth tokens are cached until shortly before expiry. An ambiguous timeout is marked `reconciliation_required`; another prompt is blocked until checked. `POST /api/v1/payments/mpesa/callback` matches stored provider references and queries Daraja's STK status before processing. Sanitized payment events and provider event IDs protect against duplicate callbacks.
+
+Verified success locks inventory rows and atomically deducts stock, creates `stock_sold` ledger records, marks payment and order paid, and confirms a pending order with status history. If stock is insufficient, no partial deduction occurs; the paid attempt enters `reconciliation_required` for support/refund handling. Customer status endpoints are `GET /api/v1/payments/order/:orderId` and `GET /api/v1/payments/:paymentId`. Set frontend `VITE_PAYMENT_API_ENABLED=true` only when the backend is configured. Run mocked client tests with `node --test tests/daraja-client.test.js`; database callback and stock-flow checks require local PostgreSQL and generated Prisma Client.

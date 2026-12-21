@@ -17,18 +17,6 @@ async function request(method, url, data, headers) {
   } catch (error) { throw requestError(error); }
 }
 
-function unwrap(body, orderNumber) {
-  const data = body?.data ?? body;
-  const order = data?.order ?? body?.order ?? (data?.order_number ? data : null);
-  const payment = data?.payment ?? body?.payment ?? order?.payment ?? order?.latest_payment ?? null;
-  if (order && order.order_number && order.order_number !== orderNumber) throw new CheckoutServiceError('Payment details do not match this order reference.', 'ORDER_REFERENCE_MISMATCH');
-  return { order, payment, methods: data?.methods ?? body?.methods ?? [] };
-}
-
-function idempotencyKey() {
-  return globalThis.crypto?.randomUUID?.() ?? `hob-${Date.now()}-${Math.random().toString(36).slice(2)}`;
-}
-
 export const paymentService = {
   async getAvailableMethods() {
     const result = await request('get', '/payments/methods');
@@ -36,29 +24,27 @@ export const paymentService = {
   },
 
   async getOrderPayment(orderNumber) {
-    const result = unwrap(await request('get', `/orders/${encodeURIComponent(orderNumber)}/payment`), orderNumber);
-    if (!result.order?.order_id || !Number.isFinite(Number(result.order.total_amount))) {
-      throw new CheckoutServiceError('The server did not return a valid order amount for payment.', 'ORDER_AMOUNT_UNAVAILABLE');
-    }
-    return result;
+    const body = await request('get', `/payments/order/${encodeURIComponent(orderNumber)}`);
+    const result = body?.data ?? body;
+    const order = result?.order;
+    if (!order?.order_id || !Number.isFinite(Number(order.total_amount))) throw new CheckoutServiceError('The server did not return a valid order amount for payment.', 'ORDER_AMOUNT_UNAVAILABLE');
+    return { order, payment: result.payment ?? null };
   },
 
-  async initiatePayment(orderNumber, { provider, phone }) {
-    const result = await request('post', `/orders/${encodeURIComponent(orderNumber)}/payments`, { provider, ...(phone ? { phone } : {}) }, { 'Idempotency-Key': idempotencyKey() });
-    return {
-      ...unwrap(result, orderNumber),
-      redirectUrl: result?.redirect_url ?? result?.checkout_url ?? result?.data?.redirect_url ?? result?.data?.checkout_url ?? null,
-      instructions: result?.instructions ?? result?.data?.instructions ?? '',
-    };
+  async initiatePayment(_orderNumber, { provider, phone, orderId }) {
+    if (provider !== 'mpesa' || !orderId) throw new CheckoutServiceError('M-PESA payment details are unavailable for this order.', 'PAYMENT_DETAILS_INVALID');
+    const result = await request('post', '/payments/mpesa/stk-push', { orderId, phoneNumber: phone });
+    const data = result?.data ?? result;
+    return { order: data.order, payment: data.payment, instructions: data.instructions ?? '' };
   },
 
-  async getPaymentStatus(orderNumber) {
-    return unwrap(await request('get', `/orders/${encodeURIComponent(orderNumber)}/payment-status`), orderNumber);
+  async getPaymentStatus(paymentId) {
+    const result = await request('get', `/payments/${encodeURIComponent(paymentId)}`);
+    return result?.data ?? result;
   },
 
-  async retryPayment(orderNumber, { paymentId, provider, phone }) {
-    const result = await request('post', `/orders/${encodeURIComponent(orderNumber)}/payments/retry`, { payment_id: paymentId, provider, ...(phone ? { phone } : {}) }, { 'Idempotency-Key': idempotencyKey() });
-    return unwrap(result, orderNumber);
+  async retryPayment(orderNumber, details) {
+    return this.initiatePayment(orderNumber, details);
   },
 
   async verifyProviderReturn(orderNumber, provider, returnParameters) {

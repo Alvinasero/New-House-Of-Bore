@@ -76,7 +76,7 @@ export default function ReviewStep() {
       };
       const order = await checkoutService.createOrder(payload);
       orderPlaced();
-      navigate(`/order-confirmation/${encodeURIComponent(order.order_number)}`, { replace: true });
+      navigate(paymentMethod === 'mpesa' ? `/payment/${encodeURIComponent(order.order_number)}` : `/order-confirmation/${encodeURIComponent(order.order_number)}`, { replace: true });
     } catch (requestError) {
       setError(requestError.message || 'The order could not be submitted. Your bag is still available.');
     } finally { submitLock.current = false; setIsSubmitting(false); }
