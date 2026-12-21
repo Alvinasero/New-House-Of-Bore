@@ -27,13 +27,13 @@ npm run db:validate
 npm run db:generate
 ```
 
-Create a development migration only after a local database is available and its target has been confirmed:
+Validate and generate the reviewed initial migration against a local development database:
 
 ```powershell
-npm run db:migrate:dev -- --name foundation
+npm run db:migrate:dev
 ```
 
-No migration was created or applied as part of foundation setup. Do not run development migrations against a production database. Use `npm run db:migrate:deploy` only in a deployment process with a reviewed migration.
+The initial SQL migration is checked in at `prisma/migrations/20261221000100_data_dictionary_initial/`. It has not been applied in this workspace. Do not run development migrations against production. Use `npm run db:migrate:deploy` only in a deployment process with reviewed migrations.
 
 ## Run
 
@@ -84,10 +84,14 @@ backend/
 
 `auth`, `customers`, `products`, `categories`, `cart`, `checkout`, `orders`, `payments`, `deliveries`, and `admin` are future modules. Their current frontend contracts and static fallbacks are recorded in [`FRONTEND_REQUIREMENTS.md`](./FRONTEND_REQUIREMENTS.md). No placeholder business route returns fake data.
 
+## Database design
+
+The schema and initial migration implement the 19 core entities plus the two recommended supporting entities in the authoritative `House_Of_Bore_Data_Dictionary_v1.0.docx`. See [`DATABASE_IMPLEMENTATION_CHECKLIST.md`](./DATABASE_IMPLEMENTATION_CHECKLIST.md) for entity and constraint mapping, custom SQL indexes/checks, and the remaining verification status. The design retains KES defaults and decimal currency columns. It prepares payment-time inventory accounting but does not implement payment callbacks or stock deduction services.
+
 ## Tests
 
 Run `npm test` for environment validation, health/readiness, CORS, and error response tests. Tests do not require PostgreSQL except the readiness success case uses an injected database stub; actual database connectivity must be checked against a configured PostgreSQL server.
 
 ## PostgreSQL status in this workspace
 
-At initial setup, no `psql` executable or PostgreSQL Windows service was found. Database connectivity and migration readiness therefore remain unverified. Install/start PostgreSQL, create a local database and user, set `DATABASE_URL`, then run the validation and generation commands above. Never copy production credentials into `.env.example`.
+At initial setup, no `psql` executable or PostgreSQL Windows service was found. Dependency installation also could not complete because the npm registry was unreachable and Prisma packages were not in the local npm cache. The migration has not been run, and Prisma schema validation/client generation remain unverified. Install/start PostgreSQL, allow npm registry access, create a local database and user, set `DATABASE_URL`, then run the validation, generation, and migration commands above. Never copy production credentials into `.env.example`.
