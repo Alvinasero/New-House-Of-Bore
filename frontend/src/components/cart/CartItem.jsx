@@ -4,7 +4,7 @@ import { X } from 'lucide-react';
 import CartQuantityControl from './CartQuantityControl.jsx';
 import { getAvailableQuantity } from '../../services/cartService.js';
 
-const currency = new Intl.NumberFormat('en-KE', { style: 'currency', currency: 'KES', currencyDisplay: 'code', maximumFractionDigits: 0 });
+const currency = new Intl.NumberFormat('en-KE', { style: 'currency', currency: 'KES', currencyDisplay: 'code', minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 export default function CartItem({ item, onQuantityChange, onRemove, compact = false }) {
   const max = Math.max(Number(item.quantity) || 0, getAvailableQuantity(item.variant_id, item.available_quantity));

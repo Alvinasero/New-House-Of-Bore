@@ -92,6 +92,7 @@ export function CartProvider({ children }) {
     if (isCartApiConfigured) return cartApi.clear(!isCustomerCart).then(applyCart);
     setItems([]);
   }, [isCustomerCart, applyCart]);
-  const value = useMemo(() => ({ items, itemCount: getCartItemCount(items), subtotal: serverSubtotal ?? getCartSubtotal(items), isLoading, cartError, refreshCart, addItem, setItemQuantity, removeItem, clearCart }), [items, serverSubtotal, isLoading, cartError, refreshCart, addItem, setItemQuantity, removeItem, clearCart]);
+  const orderPlaced = useCallback(() => { setItems([]); setServerSubtotal(0); setCartError(''); }, []);
+  const value = useMemo(() => ({ items, itemCount: getCartItemCount(items), subtotal: serverSubtotal ?? getCartSubtotal(items), isLoading, cartError, refreshCart, addItem, setItemQuantity, removeItem, clearCart, orderPlaced }), [items, serverSubtotal, isLoading, cartError, refreshCart, addItem, setItemQuantity, removeItem, clearCart, orderPlaced]);
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }

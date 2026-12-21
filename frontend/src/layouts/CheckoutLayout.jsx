@@ -12,7 +12,7 @@ const titles = { information: 'Your information', delivery: 'Delivery details', 
 
 export default function CheckoutLayout() {
   const { items } = useCart();
-  const { completedStages, promotion, deliverySelectionId, deliveryOptions = [], deliveryZone } = useCheckout();
+  const { completedStages, deliverySelectionId, deliveryOptions = [], deliveryZone } = useCheckout();
   const { pathname } = useLocation();
   const currentStage = pathname.split('/').filter(Boolean).at(-1) || 'information';
   const title = titles[currentStage] || 'Checkout';
@@ -24,7 +24,7 @@ export default function CheckoutLayout() {
     <CheckoutProgress active={currentStage} completed={completedStages} />
     <div className="checkout-columns">
       <main className="checkout-main"><div className="checkout-stage-heading"><p className="eyebrow">CHECKOUT · {currentStage.toUpperCase()}</p><h1>{title}</h1></div><Outlet /></main>
-      <OrderSummary promotion={promotion} deliveryOption={deliveryOption} taxAmount={Number(deliveryOption?.tax_amount ?? deliveryZone?.tax_amount ?? 0)} />
+      <OrderSummary deliveryOption={deliveryOption} taxAmount={Number(deliveryOption?.tax_amount ?? deliveryZone?.tax_amount ?? 0)} />
     </div>
     <Link className="checkout-back-to-bag" to="/cart"><ArrowLeft size={14} aria-hidden="true" /> Return to your bag</Link>
   </Container></div>;

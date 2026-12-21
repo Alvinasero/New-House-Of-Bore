@@ -15,8 +15,7 @@ async function request(method, url, data, params) {
   catch (error) { throw normalizeError(error); }
 }
 
-// Customer-scoped routes rely on the backend session and ownership checks. They are an
-// integration contract because this workspace does not include the backend implementation.
+// Customer-scoped routes rely on the backend session and ownership checks.
 export const orderService = {
   async list({ page = 1, limit = 10, status, search, sort = 'newest' } = {}) {
     const result = unwrap(await request('get', '/customers/me/orders', undefined, { page, limit, ...(status && status !== 'all' ? { status } : {}), ...(search ? { search } : {}), sort }));

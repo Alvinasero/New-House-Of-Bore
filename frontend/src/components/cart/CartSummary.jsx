@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { ArrowRight, LockKeyhole } from 'lucide-react';
 import Button from '../common/Button.jsx';
 
-const currency = new Intl.NumberFormat('en-KE', { style: 'currency', currency: 'KES', currencyDisplay: 'code', maximumFractionDigits: 0 });
+const currency = new Intl.NumberFormat('en-KE', { style: 'currency', currency: 'KES', currencyDisplay: 'code', minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 export default function CartSummary({ subtotal, items = [], checkoutHref = '/checkout', drawer = false, onCheckout }) {
   const navigate = useNavigate();

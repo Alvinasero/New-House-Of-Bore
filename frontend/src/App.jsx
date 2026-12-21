@@ -113,16 +113,18 @@ export default function App() {
         <Route path="/accessories" element={<ShopPage categoryPreset="accessories" />} />
         <Route path="/shoes" element={<ShopPage categoryPreset="shoes" />} />
         <Route path="/cart" element={<CartPage />} />
-        <Route path="/checkout" element={<CheckoutLayout />}>
-          <Route index element={<Navigate to="/checkout/information" replace />} />
-          <Route path="information" element={<InformationStep />} />
-          <Route path="delivery" element={<DeliveryStep />} />
-          <Route path="payment" element={<PaymentStep />} />
-          <Route path="review" element={<ReviewStep />} />
+        <Route element={<ProtectedRoute />}>
+          <Route path="/checkout" element={<CheckoutLayout />}>
+            <Route index element={<Navigate to="/checkout/information" replace />} />
+            <Route path="information" element={<InformationStep />} />
+            <Route path="delivery" element={<DeliveryStep />} />
+            <Route path="payment" element={<PaymentStep />} />
+            <Route path="review" element={<ReviewStep />} />
+          </Route>
+          <Route path="/order-confirmation/:orderNumber" element={<OrderConfirmationPage />} />
         </Route>
         <Route path="/payment/return/:provider" element={<PaymentReturnPage />} />
         <Route path="/payment/:orderNumber" element={<PaymentPage />} />
-        <Route path="/order-confirmation/:orderNumber" element={<OrderConfirmationPage />} />
         <Route path="/categories/men" element={<ShopPage categoryPreset="men" />} />
         <Route path="/categories/women" element={<ShopPage categoryPreset="women" />} />
         <Route path="/categories/accessories" element={<ShopPage categoryPreset="accessories" />} />

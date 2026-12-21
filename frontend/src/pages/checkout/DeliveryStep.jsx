@@ -168,7 +168,7 @@ export default function DeliveryStep() {
           return <label key={key} className={`delivery-method${deliverySelectionId === key ? ' is-selected' : ''}${unavailable ? ' is-unavailable' : ''}`}>
             <input type="radio" name="delivery-method" value={key} checked={deliverySelectionId === key} disabled={unavailable || quoteLoading} onChange={() => updateCheckout({ deliverySelectionId: key })} />
             <span className="delivery-method__copy"><strong>{method}</strong><small>{option.description || 'Delivery service configured for this destination.'}{option.estimated_days ? ` · Estimated ${option.estimated_days} day${Number(option.estimated_days) === 1 ? '' : 's'}` : ''}</small>{unavailable && <em>Currently unavailable</em>}</span>
-            <span className="delivery-method__fee">{Number.isFinite(Number(fee)) ? new Intl.NumberFormat('en-KE', { style: 'currency', currency: 'KES', currencyDisplay: 'code', maximumFractionDigits: 0 }).format(Number(fee)) : 'Fee pending'}</span>
+            <span className="delivery-method__fee">{Number.isFinite(Number(fee)) ? new Intl.NumberFormat('en-KE', { style: 'currency', currency: 'KES', currencyDisplay: 'code', minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Number(fee)) : 'Fee pending'}</span>
           </label>;
         })}</div>}
       </section>

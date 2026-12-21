@@ -1,6 +1,6 @@
 # HOUSE OF BORE API
 
-Node.js, Express 5, PostgreSQL, and Prisma foundation for the existing Vite storefront. The API prefix is `/api/v1`. Only liveness and readiness are operational in this foundation; business routes are intentionally not advertised as working.
+Node.js, Express 5, PostgreSQL, and Prisma API for the existing Vite storefront. The API prefix is `/api/v1`.
 
 ## Requirements
 
@@ -41,7 +41,7 @@ The initial SQL migration is checked in at `prisma/migrations/20261221000100_dat
 npm run dev
 ```
 
-`GET http://localhost:3000/api/v1/health` reports API liveness without returning configuration or secrets. `GET /api/v1/ready` checks PostgreSQL and returns 503 while it is unavailable. The server validates required configuration before listening. `npm start` runs without file watching.
+`GET http://localhost:3000/api/v1/health` reports API liveness without returning configuration or secrets. `GET /api/v1/ready` checks PostgreSQL and returns 503 while it is unavailable. The server validates required configuration before listening. `npm start` runs without file watching. Business routes require the configured PostgreSQL database and generated Prisma client.
 
 ## Configuration
 
@@ -51,7 +51,7 @@ npm run dev
 | `PORT` | HTTP listen port, default 3000 |
 | `DATABASE_URL` | PostgreSQL URL required by Prisma |
 | `FRONTEND_URL` | Comma-separated allowed browser origins; defaults to Vite localhost |
-| `SESSION_SECRET` | Reserved secret for the secure session implementation; minimum 32 characters |
+| `SESSION_SECRET` | Secret for customer/admin sessions; minimum 32 characters |
 
 ## Foundation behavior
 
@@ -60,7 +60,10 @@ npm run dev
 - A global API rate limit is configured at 120 requests per 15 minutes per client IP. Tune it per route before production.
 - Pino HTTP logging does not include request bodies and redacts cookie/authorization headers.
 - Errors use `{ success: false, error: { code, message }, requestId }`. Stack traces and unknown internal errors are not sent to clients.
-- `/api/v1/health` is liveness; `/api/v1/ready` checks the database. No customer/admin auth or commerce endpoint is implemented yet.
+- `/api/v1/health` is liveness; `/api/v1/ready` checks the database.
+- Customer/admin authentication uses separate short-lived HttpOnly cookies; see [`AUTHENTICATION.md`](./AUTHENTICATION.md).
+- Catalogue and cart endpoints use the existing data dictionary models; see [`CATALOGUE_API.md`](./CATALOGUE_API.md) and [`CART_API.md`](./CART_API.md).
+- Checkout requires customer authentication. It calculates price and delivery fees from PostgreSQL, creates an unpaid order with address/item snapshots, a delivery record, and a pending payment intent, then converts the active cart. Checkout does not call a payment provider or deduct stock. See [`CHECKOUT_API.md`](./CHECKOUT_API.md).
 
 ## Structure
 
@@ -69,10 +72,10 @@ backend/
   prisma/schema.prisma
   src/
     config/       environment and lazy Prisma client
-    controllers/  liveness/readiness handlers
+    controllers/  health, catalogue, cart, authentication, checkout handlers
     middleware/   validation, 404, centralized errors
     routes/       API v1 and health routes
-    services/     reserved for business services
+    services/     catalogue, cart, image storage, and checkout pricing services
     utils/        shared application error
     validators/   reserved for request schemas
   tests/          built-in Node test runner
@@ -82,7 +85,7 @@ backend/
 
 ## API modules planned from the frontend audit
 
-`auth`, `customers`, `products`, `categories`, `cart`, `checkout`, `orders`, `payments`, `deliveries`, and `admin` are future modules. Their current frontend contracts and static fallbacks are recorded in [`FRONTEND_REQUIREMENTS.md`](./FRONTEND_REQUIREMENTS.md). No placeholder business route returns fake data.
+Authentication, customers/addresses, products/categories, cart, checkout, orders, and delivery-zone reads are implemented. Payment initiation/verification, inventory deduction, delivery tracking updates, and admin order fulfilment remain separate work. The frontend contract audit remains in [`FRONTEND_REQUIREMENTS.md`](./FRONTEND_REQUIREMENTS.md).
 
 ## Database design
 
@@ -90,7 +93,7 @@ The schema and initial migration implement the 19 core entities plus the two rec
 
 ## Tests
 
-Run `npm test` for environment validation, health/readiness, CORS, and error response tests. Tests do not require PostgreSQL except the readiness success case uses an injected database stub; actual database connectivity must be checked against a configured PostgreSQL server.
+Run `npm test` after installing backend dependencies. Focused cart and checkout pricing tests can run with `node --test tests/cart-service.test.js tests/checkout-pricing.test.js`. HTTP/database checkout tests require PostgreSQL and generated Prisma client.
 
 ## PostgreSQL status in this workspace
 

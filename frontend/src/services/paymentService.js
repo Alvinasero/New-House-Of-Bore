@@ -1,7 +1,7 @@
 import api, { safeApiErrorMessage } from './api.js';
 import { CheckoutServiceError, isCheckoutApiConfigured } from './checkoutService.js';
 
-export const isPaymentApiConfigured = isCheckoutApiConfigured;
+export const isPaymentApiConfigured = import.meta.env.VITE_PAYMENT_API_ENABLED === 'true' && isCheckoutApiConfigured;
 const requestError = (error) => {
   if (error instanceof CheckoutServiceError) return error;
   const status = Number(error?.response?.status) || 0;

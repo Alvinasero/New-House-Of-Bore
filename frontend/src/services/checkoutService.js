@@ -21,24 +21,30 @@ function normalizeError(error) {
   if (!status) return new CheckoutServiceError('We could not reach checkout services. Please try again later.', 'NETWORK_ERROR');
   return new CheckoutServiceError(safeApiErrorMessage(error, 'We could not complete that checkout request.'), 'CHECKOUT_REQUEST_FAILED', status);
 }
-async function request(method, url, data) {
+async function request(method, url, data, params) {
   requireApi();
   try {
-    const response = await api.request({ method, url, ...(data ? { data } : {}) });
+    const response = await api.request({ method, url, ...(data ? { data } : {}), ...(params ? { params } : {}) });
     return response.data;
   } catch (error) { throw normalizeError(error); }
 }
 
 export const checkoutService = {
   async getDeliveryOptions({ county, town }) {
-    const result = await request('post', '/delivery/options', { county, town });
-    return { zone: result?.zone ?? result?.data?.zone ?? null, options: result?.options ?? result?.data?.options ?? result?.deliveries ?? [] };
+    const result = await request('get', '/delivery-zones', undefined, { county, town });
+    const zones = result?.data?.zones ?? result?.zones ?? [];
+    const options = zones.map((zone) => ({ ...zone, delivery_option_id: zone.delivery_zone_id, delivery_method: zone.zone_name, name: zone.zone_name, is_active: zone.is_active, is_available: zone.is_active, fee: zone.delivery_fee }));
+    return { zone: options[0] ?? null, options };
+  },
+  async getSummary(deliveryZoneId) {
+    const result = await request('get', '/checkout/summary', undefined, deliveryZoneId ? { delivery_zone_id: deliveryZoneId } : undefined);
+    return result?.data ?? result;
   },
   async validatePromotion({ code, items, subtotal }) {
     return request('post', '/promotions/validate', { code, items, subtotal });
   },
   async createOrder(payload) {
-    const result = await request('post', '/orders', payload);
+    const result = await request('post', '/checkout', payload);
     const order = result?.order ?? result?.data?.order ?? result?.data ?? result;
     if (!order?.order_number || !order?.order_id) throw new CheckoutServiceError('Checkout services did not return a confirmed order reference. No confirmation is available yet.', 'ORDER_NOT_CONFIRMED');
     return order;
