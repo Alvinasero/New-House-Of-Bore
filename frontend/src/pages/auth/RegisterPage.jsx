@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import Button from '../../components/common/Button.jsx';
 import { FormLabel, Input } from '../../components/common/FormField.jsx';
@@ -9,14 +9,11 @@ import AuthPageShell from '../../components/auth/AuthPageShell.jsx';
 import PasswordField from '../../components/auth/PasswordField.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { validateEmail, validateKenyanPhone, validatePassword, validateRequired } from '../../utils/customerValidation.js';
-import { returnDestinationFrom } from '../../utils/returnDestination.js';
 
 const initialValues = { first_name: '', last_name: '', email: '', phone: '', password: '', confirm_password: '' };
 
 export default function RegisterPage() {
-  const { register, login } = useAuth();
-  const location = useLocation();
-  const navigate = useNavigate();
+  const { register } = useAuth();
   const [values, setValues] = useState(initialValues);
   const [errors, setErrors] = useState({});
   const [message, setMessage] = useState('');
@@ -51,9 +48,9 @@ export default function RegisterPage() {
     setMessage('');
     try {
       await register({ first_name: values.first_name.trim(), last_name: values.last_name.trim(), email: values.email.trim(), phone: values.phone.trim(), password: values.password, confirm_password: values.confirm_password });
-      await login({ email: values.email.trim(), password: values.password });
       setValues(initialValues);
-      navigate(returnDestinationFrom(location), { replace: true });
+      setTone('success');
+      setMessage('If the account can be created, you will receive further instructions. Please check your email before signing in.');
     } catch (error) {
       setTone('error');
       setMessage(error.message || 'We could not create your account. Please try again.');
@@ -70,7 +67,7 @@ export default function RegisterPage() {
       </div>
       <div className="auth-field"><FormLabel htmlFor="email" required>Email address</FormLabel><Input id="email" name="email" type="email" inputMode="email" autoComplete="email" placeholder="you@example.com" value={values.email} onChange={onChange} aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? 'email-error' : undefined} required />{errors.email && <span className="auth-field__error" id="email-error" role="alert">{errors.email}</span>}</div>
       <div className="auth-field"><FormLabel htmlFor="phone" required>Phone number <span className="form-hint">Kenya</span></FormLabel><Input id="phone" name="phone" type="tel" inputMode="tel" autoComplete="tel" placeholder="0712 345 678" value={values.phone} onChange={onChange} aria-invalid={Boolean(errors.phone)} aria-describedby={errors.phone ? 'phone-error' : undefined} required />{errors.phone && <span className="auth-field__error" id="phone-error" role="alert">{errors.phone}</span>}</div>
-      <PasswordField id="password" label="Password" value={values.password} onChange={onChange} autoComplete="new-password" error={errors.password} hint="At least 8 characters, including a letter and a number." />
+      <PasswordField id="password" label="Password" value={values.password} onChange={onChange} autoComplete="new-password" error={errors.password} hint="At least 12 characters, including a letter and a number." />
       <PasswordField id="confirm_password" label="Confirm password" value={values.confirm_password} onChange={onChange} autoComplete="new-password" error={errors.confirm_password} />
       {message && <AuthMessage tone={tone}>{message}</AuthMessage>}
       <Button type="submit" className="auth-submit" disabled={isSubmitting}>{isSubmitting ? <><Spinner size="sm" label="Creating account" /> Creating account</> : <>Create account <ArrowRight size={16} aria-hidden="true" /></>}</Button>

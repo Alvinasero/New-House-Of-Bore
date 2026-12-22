@@ -10,6 +10,7 @@ import CartPage from './pages/CartPage.jsx';
 import LoginPage from './pages/auth/LoginPage.jsx';
 import RegisterPage from './pages/auth/RegisterPage.jsx';
 import ForgotPasswordPage from './pages/auth/ForgotPasswordPage.jsx';
+import ResetPasswordPage from './pages/auth/ResetPasswordPage.jsx';
 import ProtectedRoute from './components/account/ProtectedRoute.jsx';
 import AccountLayout from './layouts/AccountLayout.jsx';
 import AccountOverview from './pages/account/AccountOverview.jsx';
@@ -51,7 +52,7 @@ export default function App() {
     } = useLocation();
 
   useEffect(() => {
-    const noIndex = /^\/(account|admin|checkout|payment|order-confirmation|login|register|forgot-password)(\/|$)/.test(pathname)
+    const noIndex = /^\/(account|admin|checkout|payment|order-confirmation|login|register|forgot-password|reset-password)(\/|$)/.test(pathname)
       || pathname === '/design-system';
     const titles = {
       '/': 'House of Bore | Considered Everyday Fashion', '/shop': 'Shop All | House of Bore',
@@ -60,7 +61,7 @@ export default function App() {
       '/shoes': 'Shoes | House of Bore', '/about': 'About House of Bore', '/contact': 'Contact House of Bore',
       '/delivery': 'Delivery Information | House of Bore', '/returns': 'Returns and Exchanges | House of Bore',
       '/cart': 'Your Bag | House of Bore', '/login': 'Sign In | House of Bore',
-      '/register': 'Create Account | House of Bore', '/forgot-password': 'Password Assistance | House of Bore',
+      '/register': 'Create Account | House of Bore', '/forgot-password': 'Password Assistance | House of Bore', '/reset-password': 'Reset Password | House of Bore',
       '/design-system': 'Design System Preview | House of Bore',
     };
     const descriptions = {
@@ -105,6 +106,7 @@ export default function App() {
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+        <Route path="/reset-password" element={<ResetPasswordPage />} />
         <Route path="/customer/login" element={<Navigate to="/login" replace />} />
         <Route path="/customer/account" element={<Navigate to="/account" replace />} />
         <Route path="/shop" element={<ShopPage />} />

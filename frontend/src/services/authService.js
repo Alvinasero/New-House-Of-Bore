@@ -66,6 +66,7 @@ export const authService = {
   async requestPasswordReset(email) {
     return request('post', '/auth/password/forgot', { email });
   },
+  async resetPassword({ token, new_password, confirm_password }) { return request('post', '/auth/password/reset', { token, new_password, confirm_password }); },
   async updateProfile(profile) {
     const result = await request('patch', '/customers/me', profile);
     return result?.customer ?? result?.data?.customer ?? result?.data ?? result;

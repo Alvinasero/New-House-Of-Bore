@@ -17,6 +17,7 @@ model Customer {
   phone              String?                   @db.VarChar(30)
   emailVerified      Boolean                   @default(false) @map("email_verified")
   accountStatus      String                    @default("active") @map("account_status") @db.VarChar(20)
+  sessionVersion     Int                       @default(0) @map("session_version")
   createdAt          DateTime                  @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt          DateTime                  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
   authentication     CustomerAuthentication[]
@@ -24,6 +25,7 @@ model Customer {
   carts              Cart[]
   orders             Order[]
   verificationTokens EmailVerificationToken[]
+  passwordResetTokens PasswordResetToken[]
   notificationPreference NotificationPreference?
   notifications Notification[]
 
@@ -304,6 +306,7 @@ model Admin {
   passwordHash       String              @map("password_hash") @db.Text
   role               String              @default("admin") @db.VarChar(30)
   accountStatus      String              @default("active") @map("account_status") @db.VarChar(20)
+  sessionVersion     Int                 @default(0) @map("session_version")
   createdAt          DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt          DateTime            @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
   createdProducts    Product[]           @relation("ProductCreator")
@@ -353,6 +356,18 @@ model EmailVerificationToken {
 
   @@index([customerId, expiresAt], map: "email_verification_tokens_customer_expiry_idx")
   @@map("email_verification_tokens")
+}
+
+model PasswordResetToken {
+  tokenId String @id @default(uuid()) @map("token_id") @db.Uuid
+  customerId String @map("customer_id") @db.Uuid
+  tokenHash String @unique(map: "password_reset_tokens_hash_uq") @map("token_hash") @db.VarChar(255)
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(6)
+  usedAt DateTime? @map("used_at") @db.Timestamptz(6)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  customer Customer @relation(fields: [customerId], references: [customerId], onDelete: Restrict, onUpdate: Cascade)
+  @@index([customerId, expiresAt], map: "password_reset_tokens_customer_expiry_idx")
+  @@map("password_reset_tokens")
 }
 
 model PaymentEvent {

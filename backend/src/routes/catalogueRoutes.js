@@ -18,7 +18,7 @@ export function createCatalogueRoutes(prisma, env) {
   router.get('/products/:productId/variants', adminApi.publicVariants);
   router.get('/products/:productId/images', adminApi.listImages);
 
-  router.use('/admin', authenticateAdmin, productManagers);
+  router.use('/admin', authenticateAdmin, productManagers, (req, res, next) => { if (['POST','PATCH','PUT','DELETE'].includes(req.method)) res.on('finish', () => { if (res.statusCode < 400) req.log?.info({ event: 'admin.catalogue_action', admin_id: req.admin.adminId, method: req.method, route: req.route?.path ?? req.path, status: res.statusCode, request_id: req.id }, 'Administrator catalogue action completed'); }); next(); });
   router.get('/admin/categories', adminApi.listCategories);
   router.post('/admin/categories', adminApi.createCategory);
   router.get('/admin/categories/:id', adminApi.getCategory);

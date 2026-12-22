@@ -1,0 +1,2 @@
+ALTER TABLE "customers" ADD COLUMN "session_version" INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE "admins" ADD COLUMN "session_version" INTEGER NOT NULL DEFAULT 0;

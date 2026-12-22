@@ -19,6 +19,9 @@ const schema = z.object({
   WHATSAPP_API_TOKEN: z.string().optional().default(''),
   CUSTOMER_SESSION_MINUTES: z.coerce.number().int().min(5).max(1440).default(30),
   ADMIN_SESSION_MINUTES: z.coerce.number().int().min(5).max(60).default(15),
+  API_RATE_LIMIT: z.coerce.number().int().min(30).max(1000).default(120),
+  AUTH_RATE_LIMIT: z.coerce.number().int().min(3).max(30).default(8),
+  PAYMENT_RATE_LIMIT: z.coerce.number().int().min(1).max(20).default(5),
   CLOUDINARY_CLOUD_NAME: z.string().optional().default(''),
   CLOUDINARY_API_KEY: z.string().optional().default(''),
   CLOUDINARY_API_SECRET: z.string().optional().default(''),
@@ -39,6 +42,7 @@ export function readEnv(source = process.env) {
     const details = result.error.issues.map(({ path, message }) => `${path.join('.')}: ${message}`).join('; ');
     throw new Error(`Invalid backend environment configuration: ${details}`);
   }
+  if (result.data.NODE_ENV === 'production' && /replace|example|change.?me|placeholder/i.test(result.data.SESSION_SECRET)) throw new Error('Invalid backend environment configuration: SESSION_SECRET must be a generated production secret.');
   return {
     ...result.data,
     FRONTEND_ORIGINS: result.data.FRONTEND_URL.split(',').map((origin) => origin.trim()).filter(Boolean),

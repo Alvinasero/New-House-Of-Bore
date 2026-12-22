@@ -11,7 +11,7 @@ export function validateKenyanPhone(value) {
 
 export function validatePassword(value) {
   const password = String(value ?? '');
-  if (password.length < 8) return 'Use at least 8 characters.';
+  if (password.length < 12) return 'Use at least 12 characters.';
   if (!/[A-Za-z]/.test(password) || !/\d/.test(password)) return 'Include at least one letter and one number.';
   return '';
 }

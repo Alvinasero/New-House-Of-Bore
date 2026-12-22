@@ -24,7 +24,7 @@ export default function ForgotPasswordPage() {
     setMessage('');
     try {
       await authService.requestPasswordReset(email.trim());
-      setMessage('If an account uses this email, the password assistance instructions have been accepted for delivery.');
+      setMessage('If an account uses this email, a secure password reset link has been requested.');
     } catch (requestError) {
       setMessage(requestError.message || 'We could not submit your request. Please try again later.');
     } finally {
@@ -32,7 +32,7 @@ export default function ForgotPasswordPage() {
     }
   };
 
-  return <AuthPageShell eyebrow="ACCOUNT ASSISTANCE" title="Forgot your password?" description="Enter the email address associated with your account. We’ll ask customer services to prepare password assistance." variant="auth-page--forgot">
+  return <AuthPageShell eyebrow="ACCOUNT ASSISTANCE" title="Forgot your password?" description="Enter the email address associated with your account. We’ll send a secure reset link if an account uses this email." variant="auth-page--forgot">
     <form className="auth-form" onSubmit={onSubmit} noValidate>
       <div className="auth-field"><FormLabel htmlFor="email" required>Email address</FormLabel><Input id="email" name="email" type="email" inputMode="email" autoComplete="email" placeholder="you@example.com" value={email} onChange={(event) => { setEmail(event.target.value); setError(''); setMessage(''); }} aria-invalid={Boolean(error)} aria-describedby={error ? 'email-error' : undefined} required />{error && <span className="auth-field__error" id="email-error" role="alert">{error}</span>}</div>
       {message && <AuthMessage tone={message.startsWith('If an account') ? 'success' : 'error'}>{message}</AuthMessage>}

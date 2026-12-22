@@ -140,7 +140,7 @@ export function createPaymentController(prisma, daraja, notifications) {
       await prisma.paymentEvent.update({ where: { paymentEventId: event.paymentEventId }, data: { processingStatus: 'ignored', processedAt: new Date() } });
       return { accepted: true, ignored: true };
     }
-    if (parts.merchantRequestId !== payment.merchantRequestId) {
+      if (parts.merchantRequestId !== payment.merchantRequestId) {
       await prisma.paymentEvent.update({ where: { paymentEventId: event.paymentEventId }, data: { processingStatus: 'ignored', processedAt: new Date() } });
       return { accepted: true, ignored: true };
     }
@@ -286,8 +286,8 @@ export function createPaymentController(prisma, daraja, notifications) {
       res.status(202).json({ success: true, data: { payment: paymentDto(result.payment), order: orderDto(result.order), instructions: result.message } });
     },
     callback: async (req, res) => {
-      try { const parts = callbackParts(req.body); await processCallback(req.body); if (parts) { const payment = await prisma.payment.findUnique({ where: { checkoutRequestId: parts.checkoutRequestId }, include: { order: true } }); if (payment?.paymentStatus === 'successful') void notifications?.enqueue({ customerId: payment.order.customerId, event: 'payment_successful', key: `payment:${payment.paymentId}:successful`, data: { subject: `Payment received for ${payment.order.orderNumber}`, orderNumber: payment.order.orderNumber, total: amountText(payment.amount), message: 'Your payment was verified successfully.' } }); } }
-      catch (error) { req.log?.error({ code: error?.code || 'CALLBACK_ERROR' }, 'Daraja callback processing deferred'); }
+      try { const parts = callbackParts(req.body); const outcome = await processCallback(req.body); if (outcome?.duplicate || outcome?.ignored || outcome?.reconciliation_required) req.log?.warn({ event: 'payment.callback.anomaly', outcome: outcome.duplicate ? 'duplicate' : outcome.ignored ? 'ignored' : 'reconciliation_required', request_id: req.id }, 'M-PESA callback requires attention'); if (parts) { const payment = await prisma.payment.findUnique({ where: { checkoutRequestId: parts.checkoutRequestId }, include: { order: true } }); if (payment?.paymentStatus === 'successful') void notifications?.enqueue({ customerId: payment.order.customerId, event: 'payment_successful', key: `payment:${payment.paymentId}:successful`, data: { subject: `Payment received for ${payment.order.orderNumber}`, orderNumber: payment.order.orderNumber, total: amountText(payment.amount), message: 'Your payment was verified successfully.' } }); } }
+      catch (error) { req.log?.error({ event: 'payment.callback.processing_error', code: error?.code || 'CALLBACK_ERROR', request_id: req.id }, 'Daraja callback processing deferred'); }
       res.status(200).json({ ResultCode: 0, ResultDesc: 'Accepted' });
     },
     orderPayment: async (req, res) => {
