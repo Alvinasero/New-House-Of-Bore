@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
-import { ArrowRight, House, LogOut, MapPin, Package, UserRound } from 'lucide-react';
+import { ArrowRight, House, LogOut, MapPin, Package, UserRound, Bell } from 'lucide-react';
 import Container from '../components/common/Container.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 
@@ -9,6 +9,7 @@ const accountLinks = [
   { to: '/account/orders', label: 'My orders', Icon: Package },
   { to: '/account/profile', label: 'Personal information', Icon: UserRound },
   { to: '/account/addresses', label: 'My addresses', Icon: MapPin },
+  { to: '/account/communication', label: 'Communication', Icon: Bell },
 ];
 
 export default function AccountLayout() {

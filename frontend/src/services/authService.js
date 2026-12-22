@@ -85,4 +85,7 @@ export const authService = {
   async deleteAddress(addressId) {
     return request('delete', `/customers/me/addresses/${encodeURIComponent(addressId)}`);
   },
+  async getNotificationPreferences() { const result = await request('get', '/customers/me/notification-preferences'); return result?.data?.preferences ?? result?.preferences; },
+  async updateNotificationPreferences(preferences) { const result = await request('patch', '/customers/me/notification-preferences', preferences); return result?.data?.preferences ?? result?.preferences; },
+  async getNotifications() { const result = await request('get', '/customers/me/notifications'); return result?.data?.notifications ?? result?.notifications ?? []; },
 };

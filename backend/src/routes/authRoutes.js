@@ -64,7 +64,8 @@ export function createAuthRoutes(prisma, env, notifications) {
       } catch (error) { if (error.code === 'P2002') throw new AppError(409, 'EMAIL_UNAVAILABLE', 'An account with this email address already exists.'); throw error; }
       const token = await createVerification(prisma, customer.customerId);
       void notifications?.enqueue({ customerId: customer.customerId, event: 'welcome', key: `welcome:${customer.customerId}`, data: { subject: 'Welcome to HOUSE OF BORE', message: 'Welcome to HOUSE OF BORE. Your account is ready.' } });
-      let sent = false; try { sent = await sendVerification(env, customer.email, token); } catch { /* mail delivery can be retried */ }
+      void notifications?.enqueue({ customerId: customer.customerId, event: 'email_verification', key: `verify:${hashToken(token)}`, data: { subject: 'Verify your HOUSE OF BORE email', message: `Verify your email at ${env.FRONTEND_ORIGINS[0]}/verify-email?token=${encodeURIComponent(token)}` } });
+      const sent = Boolean(env.EMAIL_HOST && env.EMAIL_FROM);
       await issueCookie(res, env, customer.customerId, 'customer');
       return res.status(201).json({ success: true, data: { customer: publicCustomer(customer), verification_email_sent: sent } });
     } catch (error) { next(error); }
@@ -96,6 +97,7 @@ export function createAuthRoutes(prisma, env, notifications) {
         if (consumed.count !== 1) throw new AppError(400, 'INVALID_VERIFICATION_TOKEN', 'This verification link is invalid or expired.');
         await tx.customer.update({ where: { customerId: record.customerId }, data: { emailVerified: true } });
       });
+      void notifications?.enqueue({ customerId: record.customerId, event: 'email_verified', key: `email-verified:${record.tokenId}`, data: { subject: 'Your email is verified', message: 'Your HOUSE OF BORE email address has been verified.' } });
       res.json({ success: true, data: { email_verified: true } });
     } catch (error) { next(error); }
   });
@@ -105,7 +107,7 @@ export function createAuthRoutes(prisma, env, notifications) {
       if (req.customer.emailVerified) return res.json({ success: true, data: { verification_email_sent: false } });
       const token = await createVerification(prisma, req.customer.customerId); let sent = false;
       void notifications?.enqueue({ customerId: req.customer.customerId, event: 'email_verification', key: `verify:${hashToken(token)}`, data: { subject: 'Verify your HOUSE OF BORE email', message: `Verify your email at ${env.FRONTEND_ORIGINS[0]}/verify-email?token=${encodeURIComponent(token)}` } });
-      try { sent = await sendVerification(env, req.customer.email, token); } catch { /* do not leak provider errors */ }
+      sent = Boolean(env.EMAIL_HOST && env.EMAIL_FROM);
       res.json({ success: true, data: { verification_email_sent: sent } });
     } catch (error) { next(error); }
   });

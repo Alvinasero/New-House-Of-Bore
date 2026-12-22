@@ -18,6 +18,7 @@ import OrderDetailsPage from './pages/account/OrderDetailsPage.jsx';
 import OrderTrackingPage from './pages/account/OrderTrackingPage.jsx';
 import ProfilePage from './pages/account/ProfilePage.jsx';
 import AddressesPage from './pages/account/AddressesPage.jsx';
+import CommunicationPage from './pages/account/CommunicationPage.jsx';
 import CheckoutLayout from './layouts/CheckoutLayout.jsx';
 import InformationStep from './pages/checkout/InformationStep.jsx';
 import DeliveryStep from './pages/checkout/DeliveryStep.jsx';
@@ -140,6 +141,7 @@ export default function App() {
             <Route path="orders/:orderId/tracking" element={<OrderTrackingPage />} />
             <Route path="profile" element={<ProfilePage />} />
             <Route path="addresses" element={<AddressesPage />} />
+            <Route path="communication" element={<CommunicationPage />} />
           </Route>
         </Route>
         <Route path="*" element={<NotFoundPage />} />

@@ -58,6 +58,9 @@ npm run dev
 | `DARAJA_CALLBACK_URL` | Public callback URL; production must use HTTPS |
 | `DARAJA_TRANSACTION_TYPE` | STK Push transaction type; defaults to `CustomerPayBillOnline` |
 | `DARAJA_ACCOUNT_REFERENCE`, `DARAJA_TRANSACTION_DESCRIPTION` | STK Push reference and description |
+| `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_USER`, `EMAIL_PASSWORD`, `EMAIL_FROM` | Optional SMTP delivery for account and order messages |
+| `SMS_API_URL`, `SMS_API_TOKEN` | Optional authenticated JSON endpoint for SMS delivery. Endpoint receives `{ to, message }` and should return JSON with an `id` or `messageId` when available. Leave blank for disabled delivery. |
+| `WHATSAPP_API_URL`, `WHATSAPP_API_TOKEN` | Optional authenticated JSON endpoint for WhatsApp Business delivery using the same request shape. Configure it to use an approved WhatsApp Business sender/templates. Leave blank for disabled delivery. |
 
 ## Foundation behavior
 
@@ -121,3 +124,15 @@ Administrator endpoints require the active `hob_admin` session cookie issued by 
 Customers use `GET /orders`, `GET /orders/:orderId` (also accepts order number through the existing checkout handler), and `GET /orders/:orderId/tracking`. Results are scoped to the authenticated customer. Delivery transitions are awaiting_dispatch→dispatched/failed, dispatched→delivered/failed, failed→dispatched; delivered is terminal. Dispatch and completion timestamps are recorded on transition. A failed attempt requires a reason. Delivery-zone fee updates affect future checkouts only; order delivery fees remain snapshots. Payment fields are read-only through fulfilment APIs and payment credentials are not returned.
 
 Run verification with `npm run db:validate` and `npm test` from `backend`. Database-backed authorization and transaction tests require a configured PostgreSQL database and generated client.
+
+## Notifications and communication
+
+Apply the checked-in notifications migration with `npm run db:migrate:deploy` (or `npm run db:migrate:dev` locally), then regenerate Prisma with `npm run db:generate`. Notification rows use unique idempotency keys and record pending, sent, and failed status, provider reference, attempts, next retry time, and provider error text. A process-local worker checks due retries every 30 seconds with capped four-attempt exponential backoff; run one API instance or deploy a database-backed worker when scaling horizontally.
+
+Email uses SMTP and Nodemailer. SMS and WhatsApp use optional authenticated JSON provider endpoints; no messages are sent unless endpoints and customer consent are configured. Customers manage channel settings and view their own history at `GET/PATCH /api/v1/customers/me/notification-preferences` and `GET /api/v1/customers/me/notifications`. Phone channels require E.164 numbers and explicit consent. Event hooks cover registration/welcome, verification, password change, order creation, verified M-PESA success, cancellation, processing, dispatch, and delivery. Password reset notifications are pending implementation because no reset workflow exists. `sent` means the provider accepted the request; delivery receipts are not currently processed. Configure endpoint providers for applicable template and opt-out rules.
+
+## Admin analytics
+
+Analytics uses the existing order, payment, order-item, product, inventory, customer, and delivery records. Collected revenue includes only `successful` payments with `paidAt` inside the selected UTC range. Product reports use order item name/price/quantity snapshots and successful orders; inventory is read only. Every endpoint requires an active administrator session.
+
+Endpoints under `/api/v1/admin/analytics`: `overview`, `sales`, `orders`, `products`, `inventory`, `customers`, `deliveries`, and `reports`. Shared query parameters are `range=today|7d|30d|90d|year|custom`; custom requires ISO `from` and `to` dates (inclusive UTC days). List endpoints accept `page` and `limit` (maximum 100); orders also accepts `status`. The dashboard calls the real analytics endpoints and renders verified revenue, order/customer/product counts, trends, recent orders, and stock/delivery alerts. Run `npm test` in backend and `npm run build` in frontend for verification. No analytics database changes or environment variables are required.

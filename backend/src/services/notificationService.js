@@ -30,7 +30,7 @@ export function createNotificationService(prisma, env, providers = {}) {
         else if (email) result = await email.sendMail({ from: env.EMAIL_FROM, to: row.recipient, subject: data.subject ?? 'An update from HOUSE OF BORE', text, html: `<div style="font-family:Arial,sans-serif;color:#24231f"><h1>HOUSE OF BORE</h1><p>${escapeHtml(text)}</p></div>` });
         else throw Object.assign(new Error('Email provider is not configured'), { permanent: true });
       } else {
-        const provider = row.channel === 'sms' ? providers.sms : providers.whatsapp;
+        const provider = row.channel === 'sms' ? providers.sms ?? (env.SMS_API_URL && env.SMS_API_TOKEN ? { send: ({ to, message }) => fetch(env.SMS_API_URL, { method: 'POST', headers: { authorization: `Bearer ${env.SMS_API_TOKEN}`, 'content-type': 'application/json' }, body: JSON.stringify({ to, message }) }).then(async r => { if (!r.ok) throw new Error(`SMS provider returned ${r.status}`); return r.json(); }) } : null) : providers.whatsapp ?? (env.WHATSAPP_API_URL && env.WHATSAPP_API_TOKEN ? { send: ({ to, message }) => fetch(env.WHATSAPP_API_URL, { method: 'POST', headers: { authorization: `Bearer ${env.WHATSAPP_API_TOKEN}`, 'content-type': 'application/json' }, body: JSON.stringify({ to, message }) }).then(async r => { if (!r.ok) throw new Error(`WhatsApp provider returned ${r.status}`); return r.json(); }) } : null);
         if (!provider) throw Object.assign(new Error(`${row.channel} provider is not configured`), { permanent: true });
         result = await provider.send({ to: row.recipient, message: text, event: row.eventType });
       }
@@ -41,7 +41,7 @@ export function createNotificationService(prisma, env, providers = {}) {
     }
   }
   async function retryDue(limit = 50) {
-    const rows = await prisma.notification.findMany({ where: { status: 'pending', nextAttemptAt: { lte: new Date() } }, orderBy: { nextAttemptAt: 'asc' }, take: limit, include: { customer: { select: { firstName: true } } } });
+    const rows = await prisma.notification.findMany({ where: { status: 'pending', OR: [{ nextAttemptAt: null }, { nextAttemptAt: { lte: new Date() } }] }, orderBy: { createdAt: 'asc' }, take: limit, include: { customer: { select: { firstName: true } } } });
     for (const row of rows) await deliver({ row, customer: row.customer, data: {} });
   }
   return { enqueue, retryDue };

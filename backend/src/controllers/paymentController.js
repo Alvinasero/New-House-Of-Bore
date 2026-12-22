@@ -53,7 +53,7 @@ function sanitizedEvent(parts, verification) {
 }
 function isSuccess(body) { return String(body?.ResultCode) === '0'; }
 
-export function createPaymentController(prisma, daraja) {
+export function createPaymentController(prisma, daraja, notifications) {
   const reconciliationChecks = new Map();
   async function findOwnedOrder(customerId, orderValue) {
     const byId = uuid.safeParse(orderValue);
@@ -286,7 +286,7 @@ export function createPaymentController(prisma, daraja) {
       res.status(202).json({ success: true, data: { payment: paymentDto(result.payment), order: orderDto(result.order), instructions: result.message } });
     },
     callback: async (req, res) => {
-      try { await processCallback(req.body); }
+      try { const parts = callbackParts(req.body); await processCallback(req.body); if (parts) { const payment = await prisma.payment.findUnique({ where: { checkoutRequestId: parts.checkoutRequestId }, include: { order: true } }); if (payment?.paymentStatus === 'successful') void notifications?.enqueue({ customerId: payment.order.customerId, event: 'payment_successful', key: `payment:${payment.paymentId}:successful`, data: { subject: `Payment received for ${payment.order.orderNumber}`, orderNumber: payment.order.orderNumber, total: amountText(payment.amount), message: 'Your payment was verified successfully.' } }); } }
       catch (error) { req.log?.error({ code: error?.code || 'CALLBACK_ERROR' }, 'Daraja callback processing deferred'); }
       res.status(200).json({ ResultCode: 0, ResultDesc: 'Accepted' });
     },

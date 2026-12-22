@@ -22,7 +22,15 @@ export const adminService = {
   async getSession() { const result = await request('get', '/admin/auth/session'); return result?.admin ?? result?.administrator ?? null; },
   async login(credentials) { const result = await request('post', '/admin/auth/login', credentials); return result?.admin ?? result?.administrator ?? null; },
   logout() { return request('post', '/admin/auth/logout'); },
-  dashboard(params) { return request('get', '/admin/dashboard', undefined, params); },
+  async dashboard(params) {
+    const [overview, sales, orders, products, inventory, customers, deliveries] = await Promise.all([
+      request('get', '/admin/analytics/overview', undefined, params), request('get', '/admin/analytics/sales', undefined, params),
+      request('get', '/admin/analytics/orders', undefined, params), request('get', '/admin/analytics/products', undefined, params),
+      request('get', '/admin/analytics/inventory', undefined, params), request('get', '/admin/analytics/customers', undefined, params),
+      request('get', '/admin/analytics/deliveries', undefined, params),
+    ]);
+    return { kpis: overview.metrics, charts: { sales_over_time: sales.daily.map(x => ({ label: x.label, value: x.value })), orders_over_time: orders.orders_over_time.map(x => ({ label: x.label, value: x.value })), best_selling_products: products.best_selling, order_status_distribution: orders.by_status, payment_status_distribution: [{ status: 'successful', count: overview.metrics.successful_payments }], revenue_by_category: products.category_performance }, recent: { orders: orders.recent, inventory: inventory.recent_movements, customers: [], products: [], payments: [], activity: [] }, inventory, customers, deliveries };
+  },
   list(resource, params) { return request('get', `/admin/${encodeURIComponent(resource)}`, undefined, params); },
   get(resource, id) { return request('get', `/admin/${encodeURIComponent(resource)}/${encodeURIComponent(id)}`); },
   create(resource, payload) { return request('post', `/admin/${encodeURIComponent(resource)}`, payload); },
